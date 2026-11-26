@@ -12,7 +12,7 @@
 
 package com.lightcrafts.splash;
 
-import com.lightcrafts.app.ComboFrame;
+import com.lightcrafts.ui.frame.ComboFrame;
 
 import java.awt.*;
 import java.awt.event.MouseAdapter;

@@ -2,6 +2,8 @@
 
 package com.lightcrafts.app;
 
+import com.lightcrafts.ui.frame.ComboFrame;
+
 import com.lightcrafts.ui.editor.EditorMode;
 import com.lightcrafts.ui.toolkit.IconFontFactory;
 

@@ -2,6 +2,8 @@
 
 package com.lightcrafts.app;
 
+import com.lightcrafts.ui.frame.ComboFrame;
+
 import static com.lightcrafts.app.Locale.LOCALE;
 import com.lightcrafts.ui.browser.ctrls.BrowserControls;
 import com.lightcrafts.ui.browser.ctrls.FolderCtrl;
@@ -27,7 +29,7 @@ import java.util.prefs.Preferences;
  * in a ComboFrame: a TemplateControl, a FolderCtrl, a disabled Editor, an
  * AbstractImageBrowser, and an InfoPane, with no Editor toolbar or tool stack.
  */
-class BrowserLayout extends AbstractLayout {
+public class BrowserLayout extends AbstractLayout {
 
     // An extra split pane, to divide the browser and the editor image.
     private final static int MiddleDividerLoc = -1;
@@ -41,7 +43,7 @@ class BrowserLayout extends AbstractLayout {
     private ImageBrowserFooter footer;
     private final ComboFrame frame;
 
-    BrowserLayout(
+    public BrowserLayout(
         TemplateControl templates,
         Editor editor,
         DocUndoHistory history,
@@ -125,7 +127,7 @@ class BrowserLayout extends AbstractLayout {
         add(rightFader.getButtonContainer(), BorderLayout.EAST);
     }
 
-    void updateEditor(
+    public void updateEditor(
         TemplateControl templates,
         Editor editor,
         DocUndoHistory history,
@@ -138,7 +140,7 @@ class BrowserLayout extends AbstractLayout {
         middleSplit.setLeftFrozenDivider(editor.getImage());
     }
 
-    void updateBrowser() {
+    public void updateBrowser() {
         browserPanel.remove(toolBar);
         browser.getBrowser().removeBrowserListener(footer);
         browserPanel.remove(footer);
@@ -162,7 +164,7 @@ class BrowserLayout extends AbstractLayout {
         footer.setSelectedFiles(leadFile, files, count);
     }
 
-    void ensureFoldersVisible() {
+    public void ensureFoldersVisible() {
         String foldersLabel = LOCALE.get("FoldersTabLabel");
         leftFader.setSelected(foldersLabel);
     }
@@ -206,7 +208,7 @@ class BrowserLayout extends AbstractLayout {
         return LOCALE.get("InfoTabLabel");
     }
 
-    void dispose() {
+    public void dispose() {
         super.dispose();
         browserCtrls.dispose();
     }

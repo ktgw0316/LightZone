@@ -4,7 +4,7 @@ package com.lightcrafts.ui.operation;
 
 import com.lightcrafts.ui.operation.drag.StackableComponent;
 import com.lightcrafts.ui.LightZoneSkin;
-import com.lightcrafts.app.ComboFrame;
+import com.lightcrafts.ui.frame.ComboFrame;
 
 import javax.swing.border.Border;
 import javax.swing.*;

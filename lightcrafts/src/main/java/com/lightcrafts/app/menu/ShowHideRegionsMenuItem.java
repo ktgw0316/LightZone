@@ -3,7 +3,7 @@
 package com.lightcrafts.app.menu;
 
 import static com.lightcrafts.app.menu.Locale.LOCALE;
-import com.lightcrafts.app.ComboFrame;
+import com.lightcrafts.ui.frame.ComboFrame;
 import com.lightcrafts.ui.editor.Document;
 import com.lightcrafts.ui.editor.EditorMode;
 import com.lightcrafts.ui.action.ToggleAction;

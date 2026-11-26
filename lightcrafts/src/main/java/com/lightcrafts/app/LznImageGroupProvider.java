@@ -18,7 +18,7 @@ import java.util.Map;
  * An ImageGroupProvider for an AbstractImageBrowser that clusters ImageDatums
  * based on LZN-image associations defined in the DocumentDatabase.
  */
-class LznImageGroupProvider implements ImageGroupProvider {
+public class LznImageGroupProvider implements ImageGroupProvider {
 
     public void cluster(List<ImageDatum> datums) {
 

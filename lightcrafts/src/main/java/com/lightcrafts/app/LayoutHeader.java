@@ -2,6 +2,8 @@
 
 package com.lightcrafts.app;
 
+import com.lightcrafts.ui.frame.ComboFrame;
+
 import com.lightcrafts.ui.layout.ToggleTitleBorder;
 import com.lightcrafts.ui.toolkit.BoxedButton;
 
@@ -22,7 +24,7 @@ import java.util.List;
  * which the frame can update all the header controls at once.  See update()
  * and setBrowseSelected()/setEditSelected().
  */
-class LayoutHeader extends Box {
+public class LayoutHeader extends Box {
 
     private BrowseEditButtons modes;
     private BoxedButton help;
@@ -83,7 +85,7 @@ class LayoutHeader extends Box {
         }
     }
 
-    LayoutHeader(ComboFrame frame) {
+    public LayoutHeader(ComboFrame frame) {
         super(BoxLayout.X_AXIS);
 
         modes = new BrowseEditButtons(frame);
@@ -120,7 +122,7 @@ class LayoutHeader extends Box {
         buttonList.add(open = new BoxedButton(LOCALE.get("OpenLabel"), new OpenButton(frame)));
     }
 
-    void setBrowseSelected() {
+    public void setBrowseSelected() {
         modes.setBrowseSelected();
 
         buttonBox.removeAll();
@@ -140,7 +142,7 @@ class LayoutHeader extends Box {
         helpButton.setMode(HelpButton.Mode.Browse);
     }
 
-    void setEditSelected() {
+    public void setEditSelected() {
         modes.setEditSelected();
 
         buttonBox.removeAll();
@@ -168,7 +170,7 @@ class LayoutHeader extends Box {
     }
 
     // Called when things in the ComboFrame change (browser, document, etc.)
-    void update() {
+    public void update() {
         for (BoxedButton boxedButton : buttonList) {
             for (JComponent button : boxedButton.buttons)
                 if (button instanceof JButton)
@@ -176,7 +178,7 @@ class LayoutHeader extends Box {
         }
     }
 
-    void dispose() {
+    public void dispose() {
         ToggleTitleBorder.unsetAllBorders(this);
 
         for (BoxedButton button : buttonList) {

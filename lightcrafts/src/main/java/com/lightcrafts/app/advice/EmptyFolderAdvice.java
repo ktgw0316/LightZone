@@ -2,7 +2,7 @@
 
 package com.lightcrafts.app.advice;
 
-import com.lightcrafts.app.ComboFrame;
+import com.lightcrafts.ui.frame.ComboFrame;
 import static com.lightcrafts.app.advice.Locale.LOCALE;
 import com.lightcrafts.ui.advice.AbstractAdvice;
 

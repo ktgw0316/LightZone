@@ -2,7 +2,7 @@
 
 package com.lightcrafts.app.menu;
 
-import com.lightcrafts.app.ComboFrame;
+import com.lightcrafts.ui.frame.ComboFrame;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;

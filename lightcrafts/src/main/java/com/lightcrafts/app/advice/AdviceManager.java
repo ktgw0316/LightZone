@@ -2,7 +2,7 @@
 
 package com.lightcrafts.app.advice;
 
-import com.lightcrafts.app.ComboFrame;
+import com.lightcrafts.ui.frame.ComboFrame;
 import com.lightcrafts.ui.action.ToggleAction;
 import com.lightcrafts.ui.advice.Advice;
 import com.lightcrafts.ui.advice.AdvisorDialog;

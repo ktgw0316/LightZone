@@ -2,6 +2,8 @@
 
 package com.lightcrafts.app;
 
+import com.lightcrafts.ui.frame.ComboFrame;
+
 import com.lightcrafts.ui.toolkit.CoolButton;
 
 import javax.swing.*;

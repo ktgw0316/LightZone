@@ -3,7 +3,7 @@
 
 package com.lightcrafts.ui.operation;
 
-import com.lightcrafts.app.ComboFrame;
+import com.lightcrafts.ui.frame.ComboFrame;
 import com.lightcrafts.jai.JAIContext;
 import com.lightcrafts.model.ColorSelection;
 import com.lightcrafts.model.Operation;

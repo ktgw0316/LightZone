@@ -4,9 +4,8 @@ package com.lightcrafts.app;
 
 import com.lightcrafts.utils.LocaleUtil;
 
-final class Locale {
-
-    static final LocaleUtil LOCALE = new LocaleUtil( Locale.class );
+public final class Locale {
+    public static final LocaleUtil LOCALE = new LocaleUtil( Locale.class );
 
 }
 /* vim:set et sw=4 ts=4: */

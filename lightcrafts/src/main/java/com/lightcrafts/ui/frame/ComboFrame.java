@@ -1,13 +1,16 @@
 /* Copyright (C) 2005-2011 Fabio Riccardi */
 
-package com.lightcrafts.app;
+package com.lightcrafts.ui.frame;
 
+import com.lightcrafts.app.*;
 import com.lightcrafts.application.browser.BrowserSelectionStore;
 import com.lightcrafts.app.advice.AdviceManager;
 import com.lightcrafts.app.menu.ComboFrameMenuBar;
+import com.lightcrafts.app.menu.WindowMenu;
 import com.lightcrafts.image.ImageInfo;
 import com.lightcrafts.model.Scale;
 import com.lightcrafts.platform.Platform;
+import com.lightcrafts.ui.HorizontalMouseWheelSupport;
 import com.lightcrafts.ui.LightZoneSkin;
 import com.lightcrafts.ui.MemoryMeter;
 import com.lightcrafts.ui.browser.ctrls.FolderCtrl;
@@ -32,6 +35,8 @@ import java.awt.event.*;
 import java.io.File;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 
 // An amalgamation of editor and browser components to make a single frame
 // for all purposes.  Looks like Aperture and LightRoom.
@@ -39,20 +44,22 @@ import java.util.ArrayList;
 public class ComboFrame
     extends JFrame
     implements ComponentListener, WindowFocusListener, MouseWheelListener,
-               ComboFrameController.View {
+               ComboFrameView {
     private static final Logger logger = LoggerFactory.getLogger(ComboFrame.class);
 
     private final ComboFrameController controller;
+    private final ComboFrameWindowController windowController;
 
     // This is the frame icon, for frame decorations and the windows task bar:
     public final static Image IconImage;
     static {
-        URL url = ComboFrame.class.getResource("resources/LightZone.png");
+        URL url = ComboFrame.class.getResource(
+                "/com/lightcrafts/app/resources/LightZone.png");
         IconImage = Toolkit.getDefaultToolkit().createImage(url);
     }
 
     // Application often wants to know which was the most recently active:
-    static ComboFrame LastActiveComboFrame;
+    public static ComboFrame LastActiveComboFrame;
 
     // The data structure for the image under edit in this frame, or null if
     // there is no active editor:
@@ -116,8 +123,10 @@ public class ComboFrame
     // know what unmaximized size to restore.
     private Rectangle unMaximizedBounds;
 
-    ComboFrame(BrowserSelectionStore browserSelectionStore) {
-        controller = new ComboFrameController(this, browserSelectionStore);
+    public ComboFrame(BrowserSelectionStore browserSelectionStore) {
+        windowController = new ComboFrameWindowController(this);
+        controller = new ComboFrameController(
+                this, browserSelectionStore, windowController);
 
         // Make sure LastActiveComboFrame is never null, for startup document
         // open events that arrive before the first frame gains focus.
@@ -261,7 +270,7 @@ public class ComboFrame
         return (DisabledEditor) disabledEditor;
     }
 
-    TemplateControl getTemplateControl() {
+    public TemplateControl getTemplateControl() {
         return templates;
     }
 
@@ -340,6 +349,31 @@ public class ComboFrame
     }
 
     @Override
+    public void prepareEmptyFolderAdvice() {
+        if (layout instanceof BrowserLayout) {
+            ((BrowserLayout) layout).ensureFoldersVisible();
+            showEmptyFolderAdvice();
+        }
+    }
+
+    @Override
+    public String disabledEditorTextFor(ImageList images) {
+        if (images == null) {
+            return "";
+        }
+        switch (AbstractLayout.getRecentLayoutType()) {
+            case Editor:
+                return Locale.LOCALE.get("EditorLayoutDisabledEditorText");
+            case Combo:
+                return images.getAllImageData().size() > 0
+                        ? Locale.LOCALE.get("ComboLayoutDisabledEditorText") : null;
+            default:
+                return images.getAllImageData().size() > 0
+                        ? Locale.LOCALE.get("BrowserLayoutDisabledEditorText") : null;
+        }
+    }
+
+    @Override
     public void hideEmptyFolderAdvice() {
         advice.hideEmptyFolderAdvice();
     }
@@ -372,6 +406,44 @@ public class ComboFrame
         return isDisposed();
     }
 
+    @Override
+    public void markAsLastActive() {
+        LastActiveComboFrame = this;
+    }
+
+    @Override
+    public boolean isFrameDisposed() {
+        return isDisposed();
+    }
+
+    @Override
+    public void pauseFolderMonitor() {
+        getFolderCtrl().pauseFolderMonitor();
+    }
+
+    @Override
+    public void resumeFolderMonitor() {
+        getFolderCtrl().resumeFolderMonitor();
+    }
+
+    @Override
+    public void refreshTemplateControl() {
+        getTemplateControl().refresh();
+    }
+
+    @Override
+    public void updateWindowMenus() {
+        WindowMenu.updateAll();
+    }
+
+    @Override
+    public Collection<HorizontalMouseWheelSupport> horizontalMouseWheelTargets() {
+        return Arrays.asList(new HorizontalMouseWheelSupport[] {
+                getEditor(), getFolderCtrl(), getDocUndoHistory(),
+                getTemplateControl()
+        });
+    }
+
     public Image getIconImage() {
         return IconImage;
     }
@@ -380,11 +452,11 @@ public class ComboFrame
     // refresh().  Disposes the current browser, creates a new one, initializes
     // its selection, and replaces the old browser with the new one in the
     // layout.
-    void showFolder(File folder, boolean useCache) {
+    public void showFolder(File folder, boolean useCache) {
         controller.showFolder(folder, useCache);
     }
 
-    void setBrowserCollapsed() {
+    public void setBrowserCollapsed() {
         if (! BrowserFactory.isCollapsed(browser)) {
             ArrayList<File> files = browser.getSelectedFiles();
             unsetBrowser();
@@ -395,7 +467,7 @@ public class ComboFrame
         }
     }
 
-    void setBrowserExpanded() {
+    public void setBrowserExpanded() {
         if (BrowserFactory.isCollapsed(browser)) {
             ArrayList<File> files = browser.getSelectedFiles();
             unsetBrowser();
@@ -429,7 +501,7 @@ public class ComboFrame
     // Mouse, two-finger trackpad gesture) to scrollable descendants.
     // This should only be called from the Platform class on Mac.
     public void mouseWheelMoved(MouseWheelEvent e) {
-        controller.mouseWheelMoved(e);
+        windowController.mouseWheelMoved(e);
     }
 
     public void browserError(String message) {
@@ -439,18 +511,18 @@ public class ComboFrame
         return recentFolder;
     }
 
-    void showWait(String text) {
+    public void showWait(String text) {
         editor.showWait(text);
     }
 
-    void hideWait() {
+    public void hideWait() {
         editor.hideWait();
     }
 
     // Updates the editor to edit the given Document, or disables the editor
     // if the argument is null.  Called from Application show() and close()
     // methods, and also from the ComboFrame constructor.
-    void setDocument(Document doc) {
+    public void setDocument(Document doc) {
         controller.setDocument(doc);
     }
 
@@ -678,28 +750,28 @@ public class ComboFrame
     // *** DocumentDatabaseListener end ***
 
     public void updateTitleDoc() {
-        controller.updateTitleDoc();
+        windowController.updateTitleDoc();
     }
 
     // Called from setDocument(), scaleChanged(), documentChanged(),
     // Application.showPreferences(), the relicensing under the Help menu,
     // and the constructor.
     public void updateTitle() {
-        controller.updateTitle();
+        windowController.updateTitle();
     }
 
     // Called from Application before Document initialization, when entering
     // the editor perspective, during file I/O that may wake the browser,
     // and at the start of batch processing.
     public void pause() {
-        controller.pause();
+        windowController.pause();
     }
 
     // Called from Application after Document initialization, when exiting
     // the editor perspective, after file I/O that may wake the browser, and
     // after batch processing.
     public void resume() {
-        controller.resume();
+        windowController.resume();
     }
 
     public void dispose() {
@@ -815,11 +887,11 @@ public class ComboFrame
     //     the TemplateControl up to date.
 
     public void windowGainedFocus(WindowEvent event) {
-        controller.windowGainedFocus(event);
+        windowController.windowGainedFocus(event);
     }
 
     public void windowLostFocus(WindowEvent event) {
-        controller.windowLostFocus(event);
+        windowController.windowLostFocus(event);
     }
 
     // *** WindowFocusListener end **
@@ -848,7 +920,7 @@ public class ComboFrame
         }
     }
 
-    Rectangle getUnmaximizedBounds() {
+    public Rectangle getUnmaximizedBounds() {
         // The unMaximizedBounds is only initialized after the frame validates.
         if (unMaximizedBounds != null) {
             return new Rectangle(unMaximizedBounds);
@@ -864,7 +936,7 @@ public class ComboFrame
 
     // Trigger a folder navigation, starting with the folder tree.
     // Called via the Recent Folders item and Application.openFolder().
-    void showFolder(File folder) {
+    public void showFolder(File folder) {
         controller.navigateToFolder(folder);
     }
 
@@ -876,7 +948,7 @@ public class ComboFrame
 
     // Clear a persistent path previously saved in saveFolder().  Called from
     // Application.addToRecentFolders().
-    static void clearFolder(File folder) {
+    public static void clearFolder(File folder) {
         ComboFrameController.clearFolder(folder);
     }
 

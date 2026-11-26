@@ -2,6 +2,8 @@
 
 package com.lightcrafts.app;
 
+import com.lightcrafts.ui.frame.ComboFrame;
+
 import com.lightcrafts.ui.browser.ctrls.FolderCtrl;
 import com.lightcrafts.ui.browser.view.ImageBrowserScrollPane;
 import com.lightcrafts.ui.editor.DocUndoHistory;
@@ -107,7 +109,7 @@ public abstract class AbstractLayout extends JPanel {
         }
     }
 
-    static LayoutType getRecentLayoutType() {
+    public static LayoutType getRecentLayoutType() {
         String recent = Prefs.get(LayoutKey, BrowserValue);
 
         if (recent.equals(BrowserValue)) {
@@ -167,7 +169,7 @@ public abstract class AbstractLayout extends JPanel {
         restoreFaders();
     }
 
-    LayoutType getLayoutType() {
+    public LayoutType getLayoutType() {
         return type;
     }
 
@@ -175,7 +177,7 @@ public abstract class AbstractLayout extends JPanel {
      * Called when a Document is opened or closed.  The ImageMetadata object
      * is that of the new Document, or null if a Document has been closed.
      */
-    void updateEditor(
+    public void updateEditor(
         TemplateControl templates,
         Editor editor,
         DocUndoHistory history,
@@ -192,7 +194,7 @@ public abstract class AbstractLayout extends JPanel {
      * reference is accessible through the ImageBrowserScrollPane given to
      * the constructor.
      */
-    abstract void updateBrowser();
+    public abstract void updateBrowser();
 
     abstract List<FadingTabConfiguration> getLeftFaderConfs();
 
@@ -243,7 +245,7 @@ public abstract class AbstractLayout extends JPanel {
 
     // The layouts use ToggleTitleBorders, the metadata editor needs to
     // shutdown, and every instance has a global preferenceChangeListener.
-    void dispose() {
+    public void dispose() {
         info.endEditing();
     }
 

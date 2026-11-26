@@ -2,6 +2,9 @@
 
 package com.lightcrafts.app;
 
+import com.lightcrafts.ui.frame.ComboFrame;
+
+import com.lightcrafts.application.document.SaveResult;
 import com.lightcrafts.application.browser.BrowserSelectionStore;
 import com.lightcrafts.shell.browser.PreferencesBrowserSelectionStore;
 import com.lightcrafts.app.batch.BatchConfig;
@@ -1348,7 +1351,7 @@ public class Application {
         PreferencesController.showDialog(new PreferencesUi(parent));
     }
 
-    static ComboFrame getFrameForFile(File file) {
+    public static ComboFrame getFrameForFile(File file) {
         for (ComboFrame frame : Current) {
             Document doc = frame.getDocument();
             if (doc != null) {

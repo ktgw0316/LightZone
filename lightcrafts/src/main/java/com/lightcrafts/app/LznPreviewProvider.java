@@ -2,6 +2,8 @@
 
 package com.lightcrafts.app;
 
+import com.lightcrafts.ui.frame.ComboFrame;
+
 import com.lightcrafts.image.ImageInfo;
 import com.lightcrafts.image.types.LZNImageType;
 import com.lightcrafts.jai.JAIContext;
@@ -19,14 +21,14 @@ import java.io.File;
 
 import static com.lightcrafts.app.Locale.LOCALE;
 
-class LznPreviewProvider implements PreviewUpdater.Provider {
+public class LznPreviewProvider implements PreviewUpdater.Provider {
 
     private static final Logger logger = LoggerFactory.getLogger(LznPreviewProvider.class);
 
     // Where the "Previewing..." message goes
     private ComboFrame frame;
 
-    LznPreviewProvider(ComboFrame frame) {
+    public LznPreviewProvider(ComboFrame frame) {
         this.frame = frame;
     }
 

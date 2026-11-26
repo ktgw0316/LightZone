@@ -2,6 +2,8 @@
 
 package com.lightcrafts.app;
 
+import com.lightcrafts.ui.frame.ComboFrame;
+
 import static com.lightcrafts.app.Locale.LOCALE;
 import com.lightcrafts.app.other.OtherApplication;
 import com.lightcrafts.app.other.LightroomApplication;

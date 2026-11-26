@@ -4,7 +4,7 @@ package com.lightcrafts.app.menu;
 
 import static com.lightcrafts.app.menu.Locale.LOCALE;
 import com.lightcrafts.app.Application;
-import com.lightcrafts.app.ComboFrame;
+import com.lightcrafts.ui.frame.ComboFrame;
 import com.lightcrafts.app.OtherApplicationShim;
 import com.lightcrafts.app.other.OtherApplication;
 import com.lightcrafts.ui.editor.Document;

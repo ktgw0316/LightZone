@@ -5,7 +5,7 @@ package com.lightcrafts.ui.toolkit;
 
 import com.lightcrafts.platform.Platform;
 import com.lightcrafts.ui.LightZoneSkin;
-import com.lightcrafts.app.ComboFrame;
+import com.lightcrafts.ui.frame.ComboFrame;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;

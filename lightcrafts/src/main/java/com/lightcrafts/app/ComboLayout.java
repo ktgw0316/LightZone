@@ -2,6 +2,8 @@
 
 package com.lightcrafts.app;
 
+import com.lightcrafts.ui.frame.ComboFrame;
+
 import static com.lightcrafts.app.Locale.LOCALE;
 import com.lightcrafts.ui.browser.ctrls.BrowserControls;
 import com.lightcrafts.ui.browser.ctrls.FolderCtrl;
@@ -23,7 +25,7 @@ import java.util.List;
  * This AbstractLayout holds the top-level layout for the standard perspective,
  * including of an Editor and an AbstractImageBrowser.
  */
-class ComboLayout extends AbstractLayout {
+public class ComboLayout extends AbstractLayout {
 
     // An extra split pane, to divide the browser and the editor image.
     private final static int MiddleDividerLoc = -1;
@@ -38,7 +40,7 @@ class ComboLayout extends AbstractLayout {
     private ImageBrowserFooter footer;
     private final ComboFrame frame;
 
-    ComboLayout(
+    public ComboLayout(
         TemplateControl templates,
         Editor editor,
         DocUndoHistory history,
@@ -94,7 +96,7 @@ class ComboLayout extends AbstractLayout {
         add(rightFader.getButtonContainer(), BorderLayout.EAST);
     }
 
-    void updateEditor(
+    public void updateEditor(
         TemplateControl templates,
         Editor editor,
         DocUndoHistory history,
@@ -124,7 +126,7 @@ class ComboLayout extends AbstractLayout {
         // The ImageMetadata argument is not used in this layout.
     }
 
-    void updateBrowser() {
+    public void updateBrowser() {
         browserPanel.remove(browserToolBar);
         browserToolBar.dispose();
         browserToolBar = new BrowserControls(browser, frame);
@@ -182,7 +184,7 @@ class ComboLayout extends AbstractLayout {
         return LOCALE.get("ToolsTabLabel");
     }
 
-    void dispose() {
+    public void dispose() {
         super.dispose();
         browserToolBar.dispose();
     }

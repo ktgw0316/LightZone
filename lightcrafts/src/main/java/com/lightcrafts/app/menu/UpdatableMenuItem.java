@@ -7,7 +7,7 @@ import java.awt.event.ActionListener;
 import java.lang.ref.WeakReference;
 import javax.swing.*;
 
-import com.lightcrafts.app.ComboFrame;
+import com.lightcrafts.ui.frame.ComboFrame;
 import com.lightcrafts.ui.editor.EditorMode;
 import com.lightcrafts.ui.editor.Editor;
 
