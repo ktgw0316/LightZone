@@ -2,6 +2,7 @@
 
 package com.lightcrafts.app;
 
+import com.lightcrafts.application.browser.BrowserSelectionStore;
 import com.lightcrafts.app.advice.AdviceManager;
 import com.lightcrafts.app.menu.ComboFrameMenuBar;
 import com.lightcrafts.image.ImageInfo;
@@ -115,8 +116,8 @@ public class ComboFrame
     // know what unmaximized size to restore.
     private Rectangle unMaximizedBounds;
 
-    ComboFrame() {
-        controller = new ComboFrameController(this);
+    ComboFrame(BrowserSelectionStore browserSelectionStore) {
+        controller = new ComboFrameController(this, browserSelectionStore);
 
         // Make sure LastActiveComboFrame is never null, for startup document
         // open events that arrive before the first frame gains focus.

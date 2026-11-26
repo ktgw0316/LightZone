@@ -2,6 +2,7 @@
 
 package com.lightcrafts.app;
 
+import com.lightcrafts.application.browser.BrowserSelectionStore;
 import com.lightcrafts.app.menu.WindowMenu;
 import com.lightcrafts.image.ImageInfo;
 import com.lightcrafts.image.metadata.ImageMetadata;
@@ -127,6 +128,7 @@ final class ComboFrameController implements ImageBrowserListener,
     }
 
     private final View view;
+    private final BrowserSelectionStore browserSelectionStore;
     private boolean focusPaused;
     private File lastSelectedFolder;
     private PropertyChangeListener toolButtonListener;
@@ -181,8 +183,9 @@ final class ComboFrameController implements ImageBrowserListener,
                 }
             };
 
-    ComboFrameController(View view) {
+    ComboFrameController(View view, BrowserSelectionStore browserSelectionStore) {
         this.view = view;
+        this.browserSelectionStore = browserSelectionStore;
     }
 
     TemplateProvider templateProvider() {
@@ -321,7 +324,11 @@ final class ComboFrameController implements ImageBrowserListener,
         File file = event.getFile();
         if (file != null) {
             view.setImage(ImageInfo.getInstanceFor(file));
-            BrowserSelectionMemory.setRememberedFile(file);
+            File folder = file.getParentFile();
+            if (folder != null) {
+                browserSelectionStore.remember(
+                        folder.getAbsolutePath(), file.getAbsolutePath());
+            }
         } else {
             view.setImage(null);
         }
@@ -599,7 +606,8 @@ final class ComboFrameController implements ImageBrowserListener,
 
     void initializeBrowserSelection(File folder) {
         ImageList images = view.imageList();
-        File file = BrowserSelectionMemory.getRememberedFile(folder);
+        File file = browserSelectionStore.findRemembered(
+                folder.getAbsolutePath()).map(File::new).orElse(null);
         if (file == null) {
             Collection<ImageDatum> datums = images.getAllImageData();
             if (!datums.isEmpty()) {
