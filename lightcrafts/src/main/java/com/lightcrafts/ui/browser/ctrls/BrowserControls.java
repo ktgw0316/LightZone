@@ -11,7 +11,7 @@ import com.lightcrafts.ui.browser.view.ImageBrowserListener;
 import com.lightcrafts.ui.browser.view.ImageBrowserScrollPane;
 import com.lightcrafts.ui.layout.ToggleTitleBorder;
 import com.lightcrafts.ui.toolkit.BoxedButton;
-import com.lightcrafts.app.ComboFrame;
+import com.lightcrafts.ui.frame.ComboFrame;
 import com.lightcrafts.app.CollapseButton;
 
 import javax.swing.*;

@@ -3,7 +3,7 @@
 package com.lightcrafts.app.menu;
 
 import com.lightcrafts.app.Application;
-import com.lightcrafts.app.ComboFrame;
+import com.lightcrafts.ui.frame.ComboFrame;
 import com.lightcrafts.ui.toolkit.journal.JournalDialog;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

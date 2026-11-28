@@ -6,7 +6,7 @@ import com.lightcrafts.model.Scale;
 import static com.lightcrafts.ui.editor.Locale.LOCALE;
 import com.lightcrafts.ui.toolkit.CoolButton;
 import com.lightcrafts.ui.toolkit.IconFactory;
-import com.lightcrafts.app.ComboFrame;
+import com.lightcrafts.ui.frame.ComboFrame;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;

@@ -2,6 +2,8 @@
 
 package com.lightcrafts.app;
 
+import com.lightcrafts.ui.frame.ComboFrame;
+
 import static com.lightcrafts.app.Locale.LOCALE;
 import com.lightcrafts.ui.browser.ctrls.FolderCtrl;
 import com.lightcrafts.ui.browser.view.ImageBrowserScrollPane;
@@ -21,9 +23,9 @@ import java.util.List;
  * in a ComboFrame: an Editor, its tool components, a TemplateControl and
  * an InfoPane components.
  */
-class EditorLayout extends AbstractLayout {
+public class EditorLayout extends AbstractLayout {
 
-    EditorLayout(
+    public EditorLayout(
         TemplateControl templates,
         Editor editor,
         DocUndoHistory history,
@@ -39,7 +41,7 @@ class EditorLayout extends AbstractLayout {
         updateEditor(templates, editor, history, info);
     }
 
-    void updateEditor(
+    public void updateEditor(
         TemplateControl templates,
         Editor editor,
         DocUndoHistory history,
@@ -75,11 +77,11 @@ class EditorLayout extends AbstractLayout {
         leftSplit.updateOppositeMinSize();
     }
 
-    void updateBrowser() {
+    public void updateBrowser() {
         // No browser is visible in this layout.
     }
 
-    void ensureToolsVisible() {
+    public void ensureToolsVisible() {
         String toolsLabel = LOCALE.get("ToolsTabLabel");
         rightFader.setSelected(toolsLabel);
     }

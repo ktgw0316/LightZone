@@ -4,7 +4,7 @@ package com.lightcrafts.app.menu;
 
 import com.lightcrafts.app.Application;
 import com.lightcrafts.app.CheckForUpdate;
-import com.lightcrafts.app.ComboFrame;
+import com.lightcrafts.ui.frame.ComboFrame;
 import com.lightcrafts.platform.Platform;
 import com.lightcrafts.utils.Version;
 import com.lightcrafts.utils.WebBrowser;

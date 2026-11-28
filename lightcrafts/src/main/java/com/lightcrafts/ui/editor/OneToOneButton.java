@@ -9,7 +9,7 @@ import javax.swing.*;
 import com.lightcrafts.model.Scale;
 import com.lightcrafts.ui.toolkit.CoolButton;
 import com.lightcrafts.ui.toolkit.IconFactory;
-import com.lightcrafts.app.ComboFrame;
+import com.lightcrafts.ui.frame.ComboFrame;
 
 import static com.lightcrafts.ui.editor.Locale.LOCALE;
 

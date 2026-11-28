@@ -4,7 +4,7 @@
 package com.lightcrafts.app.batch;
 
 import com.lightcrafts.app.Application;
-import com.lightcrafts.app.ComboFrame;
+import com.lightcrafts.ui.frame.ComboFrame;
 import com.lightcrafts.app.DocumentWriter;
 import com.lightcrafts.image.BadImageFileException;
 import com.lightcrafts.image.ColorProfileException;

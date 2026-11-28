@@ -3,7 +3,7 @@
 package com.lightcrafts.app.menu;
 
 import com.lightcrafts.app.Application;
-import com.lightcrafts.app.ComboFrame;
+import com.lightcrafts.ui.frame.ComboFrame;
 import com.lightcrafts.ui.browser.view.AbstractImageBrowser;
 
 import java.awt.event.ActionEvent;

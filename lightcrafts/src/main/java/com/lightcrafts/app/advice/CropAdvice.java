@@ -6,7 +6,7 @@ import static com.lightcrafts.app.advice.Locale.LOCALE;
 import com.lightcrafts.ui.advice.AbstractAdvice;
 import com.lightcrafts.ui.editor.Document;
 import com.lightcrafts.ui.editor.Editor;
-import com.lightcrafts.app.ComboFrame;
+import com.lightcrafts.ui.frame.ComboFrame;
 
 import javax.swing.*;
 import java.awt.*;
