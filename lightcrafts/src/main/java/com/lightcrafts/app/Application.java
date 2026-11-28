@@ -19,7 +19,6 @@ import com.lightcrafts.model.OperationType;
 import com.lightcrafts.model.PrintSettings;
 import com.lightcrafts.model.Scale;
 import com.lightcrafts.platform.*;
-import com.lightcrafts.prefs.PreferencesDialog;
 import com.lightcrafts.splash.AboutDialog;
 import com.lightcrafts.splash.SplashWindow;
 import com.lightcrafts.splash.StartupProgress;
@@ -35,6 +34,8 @@ import com.lightcrafts.ui.export.SaveOptions;
 import com.lightcrafts.ui.help.HelpConstants;
 import com.lightcrafts.ui.print.PrintLayoutDialog;
 import com.lightcrafts.ui.print.PrintLayoutModel;
+import com.lightcrafts.shell.prefs.PreferencesController;
+import com.lightcrafts.ui.prefs.PreferencesUi;
 import com.lightcrafts.ui.templates.TemplateList;
 import com.lightcrafts.utils.UserCanceledException;
 import com.lightcrafts.utils.file.FileUtil;
@@ -57,8 +58,6 @@ import java.awt.image.RenderedImage;
 import java.awt.print.PageFormat;
 import java.awt.print.PrinterAbortException;
 import java.awt.print.PrinterException;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
 import java.io.*;
 import java.util.*;
 import java.util.List;
@@ -1340,7 +1339,11 @@ public class Application {
     }
 
     public static void showPreferences() {
-        PreferencesDialog.showDialog(getActiveFrame());
+        showPreferences(getActiveFrame());
+    }
+
+    public static void showPreferences(Component parent) {
+        PreferencesController.showDialog(new PreferencesUi(parent));
     }
 
     static ComboFrame getFrameForFile(File file) {
