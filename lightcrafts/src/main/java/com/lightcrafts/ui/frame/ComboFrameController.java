@@ -13,7 +13,6 @@ import com.lightcrafts.model.Scale;
 import com.lightcrafts.templates.TemplateDatabase;
 import com.lightcrafts.templates.TemplateKey;
 import com.lightcrafts.ui.browser.folders.FolderTreeListener;
-import com.lightcrafts.ui.browser.model.ImageList;
 import com.lightcrafts.ui.browser.view.ImageBrowserEvent;
 import com.lightcrafts.ui.browser.view.ImageBrowserListener;
 import com.lightcrafts.ui.browser.view.ExternalBrowserAction;
@@ -260,16 +259,8 @@ public final class ComboFrameController implements ImageBrowserListener,
         browserController.docFilesChanged(imageFile);
     }
 
-    public void initializeBrowserSelection(File folder) {
-        browserController.initializeBrowserSelection(folder);
-    }
-
     public String disabledEditorText() {
         return browserController.disabledEditorText();
-    }
-
-    public void initializeImages(File directory, boolean useCache) {
-        browserController.initializeImages(directory, useCache);
     }
 
 }

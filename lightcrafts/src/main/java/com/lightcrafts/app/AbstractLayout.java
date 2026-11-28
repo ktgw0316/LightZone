@@ -2,8 +2,6 @@
 
 package com.lightcrafts.app;
 
-import com.lightcrafts.ui.frame.ComboFrame;
-
 import com.lightcrafts.ui.browser.ctrls.FolderCtrl;
 import com.lightcrafts.ui.browser.view.ImageBrowserScrollPane;
 import com.lightcrafts.ui.editor.DocUndoHistory;
@@ -22,7 +20,7 @@ import java.util.prefs.Preferences;
 
 public abstract class AbstractLayout extends JPanel {
 
-    public enum LayoutType { Combo, Browser, Editor }
+    public enum LayoutType { Browser, Editor }
 
     private LayoutType type;
 
@@ -32,7 +30,6 @@ public abstract class AbstractLayout extends JPanel {
     );
 
     private final static String LayoutKey = "Layout";
-    private final static String ComboValue = "Combo";
     private final static String BrowserValue = "Browser";
     private final static String EditorValue = "Editor";
 
@@ -76,39 +73,6 @@ public abstract class AbstractLayout extends JPanel {
     MetadataScroll info;
     LayoutHeader header;
 
-    // Track whether the browser has been rotated, for persistence.
-    boolean isBrowserRotated;
-
-    static AbstractLayout createRecentLayout(
-        TemplateControl templates,
-        Editor editor,
-        DocUndoHistory history,
-        FolderCtrl folders,
-        ImageBrowserScrollPane browser,
-        MetadataScroll info,
-        LayoutHeader header,
-        ComboFrame frame
-    ) {
-        switch (getRecentLayoutType()) {
-            case Browser:
-                return new BrowserLayout(
-                    templates, editor, history, folders, browser, info, header, frame
-                );
-            case Editor:
-                return new EditorLayout(
-                    templates, editor, history, folders, browser, info, header
-                );
-            case Combo:
-                return new ComboLayout(
-                    templates, editor, history, folders, browser, info, header, frame
-                );
-            default:
-                return new BrowserLayout(
-                    templates, editor, history, folders, browser, info, header, frame
-                );
-        }
-    }
-
     public static LayoutType getRecentLayoutType() {
         String recent = Prefs.get(LayoutKey, BrowserValue);
 
@@ -118,13 +82,10 @@ public abstract class AbstractLayout extends JPanel {
         if (recent.equals(EditorValue)) {
             return LayoutType.Editor;
         }
-        if (recent.equals(ComboValue)) {
-            return LayoutType.Editor;
-        }
         return LayoutType.Browser;
     }
 
-    // Base classes must declare themselves either Combo, Browser, or Editor.
+    // Base classes must declare themselves either Browser or Editor.
     AbstractLayout(
         LayoutType type,
         TemplateControl templates,
@@ -153,7 +114,7 @@ public abstract class AbstractLayout extends JPanel {
                 Prefs.put(LayoutKey, EditorValue);
                 break;
             default:
-                Prefs.put(LayoutKey, ComboValue);
+                Prefs.put(LayoutKey, BrowserValue);
         }
         leftSplit = new SmartSplitPane(LeftDividerKey, SmartSplitPane.LEFT);
         rightSplit = new SmartSplitPane(RightDividerKey, SmartSplitPane.RIGHT);
