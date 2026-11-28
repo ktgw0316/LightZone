@@ -206,20 +206,10 @@ public class ComboFrame
             header,
             this
         );
-        switch (layout.getLayoutType()) {
-            case Browser:
-                isEditorVisible = false;
-                isBrowserVisible = true;
-                header.setBrowseSelected();
-                break;
-            case Editor:
-                isEditorVisible = true;
-                isBrowserVisible = false;
-                header.setEditSelected();
-        }
-        if (! isBrowserVisible) {
-            images.pause();
-        }
+        isEditorVisible = false;
+        isBrowserVisible = true;
+        header.setBrowseSelected();
+
         folderListener = controller;
         folders.addSelectionListener(controller);
 
@@ -351,13 +341,13 @@ public class ComboFrame
         if (images == null) {
             return "";
         }
-        switch (AbstractLayout.getRecentLayoutType()) {
-            case Editor:
-                return Locale.LOCALE.get("EditorLayoutDisabledEditorText");
-            default:
-                return !images.getAllImageData().isEmpty()
-                        ? Locale.LOCALE.get("BrowserLayoutDisabledEditorText") : null;
-        }
+        final var recentType = AbstractLayout.getRecentLayoutType();
+        return switch (recentType) {
+            case Editor -> Locale.LOCALE.get("EditorLayoutDisabledEditorText");
+            case Browser -> !images.getAllImageData().isEmpty()
+                    ? Locale.LOCALE.get("BrowserLayoutDisabledEditorText") : null;
+            case null -> Locale.LOCALE.get("BrowserLayoutDisabledEditorText");
+        };
     }
 
     @Override

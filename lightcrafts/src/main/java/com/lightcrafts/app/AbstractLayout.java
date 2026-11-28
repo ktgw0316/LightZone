@@ -12,6 +12,7 @@ import com.lightcrafts.ui.layout.FadingTabbedPanelListener;
 import com.lightcrafts.ui.layout.SmartSplitPane;
 import com.lightcrafts.ui.metadata2.MetadataScroll;
 import com.lightcrafts.ui.templates.TemplateControl;
+import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
 import java.awt.*;
@@ -20,9 +21,7 @@ import java.util.prefs.Preferences;
 
 public abstract class AbstractLayout extends JPanel {
 
-    public enum LayoutType { Browser, Editor }
-
-    private LayoutType type;
+    private final LayoutType type;
 
     // Remember the current layout so it can be restored on restart.
     final static Preferences Prefs = Preferences.userRoot().node(
@@ -30,8 +29,6 @@ public abstract class AbstractLayout extends JPanel {
     );
 
     private final static String LayoutKey = "Layout";
-    private final static String BrowserValue = "Browser";
-    private final static String EditorValue = "Editor";
 
     // Preference keys to remember FadingTabbedPanel selections:
     private final static String LeftFaderTabKey = "LeftFaderTab";
@@ -73,16 +70,10 @@ public abstract class AbstractLayout extends JPanel {
     MetadataScroll info;
     LayoutHeader header;
 
+    @Nullable
     public static LayoutType getRecentLayoutType() {
-        String recent = Prefs.get(LayoutKey, BrowserValue);
-
-        if (recent.equals(BrowserValue)) {
-            return LayoutType.Browser;
-        }
-        if (recent.equals(EditorValue)) {
-            return LayoutType.Editor;
-        }
-        return LayoutType.Browser;
+        final String recent = Prefs.get(LayoutKey, "");
+        return LayoutType.fromString(recent);
     }
 
     // Base classes must declare themselves either Browser or Editor.
@@ -106,16 +97,8 @@ public abstract class AbstractLayout extends JPanel {
         this.info = info;
         this.header = header;
 
-        switch (type) {
-            case Browser :
-                Prefs.put(LayoutKey, BrowserValue);
-                break;
-            case Editor :
-                Prefs.put(LayoutKey, EditorValue);
-                break;
-            default:
-                Prefs.put(LayoutKey, BrowserValue);
-        }
+        Prefs.put(LayoutKey, type.toString());
+
         leftSplit = new SmartSplitPane(LeftDividerKey, SmartSplitPane.LEFT);
         rightSplit = new SmartSplitPane(RightDividerKey, SmartSplitPane.RIGHT);
     }
@@ -128,10 +111,6 @@ public abstract class AbstractLayout extends JPanel {
             RightDividerLoc, SmartSplitPane.HORIZONTAL_SPLIT
         );
         restoreFaders();
-    }
-
-    public LayoutType getLayoutType() {
-        return type;
     }
 
     /**
