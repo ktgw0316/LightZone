@@ -216,11 +216,6 @@ public class ComboFrame
                 isEditorVisible = true;
                 isBrowserVisible = false;
                 header.setEditSelected();
-                break;
-            case Combo:
-                isEditorVisible = true;
-                isBrowserVisible = true;
-                // Let modeButtons get initialized when layout changes.
         }
         if (! isBrowserVisible) {
             images.pause();
@@ -339,11 +334,6 @@ public class ComboFrame
     }
 
     @Override
-    public AbstractLayout currentLayout() {
-        return layout;
-    }
-
-    @Override
     public void showEmptyFolderAdvice() {
         advice.showEmptyFolderAdvice();
     }
@@ -364,11 +354,8 @@ public class ComboFrame
         switch (AbstractLayout.getRecentLayoutType()) {
             case Editor:
                 return Locale.LOCALE.get("EditorLayoutDisabledEditorText");
-            case Combo:
-                return images.getAllImageData().size() > 0
-                        ? Locale.LOCALE.get("ComboLayoutDisabledEditorText") : null;
             default:
-                return images.getAllImageData().size() > 0
+                return !images.getAllImageData().isEmpty()
                         ? Locale.LOCALE.get("BrowserLayoutDisabledEditorText") : null;
         }
     }
@@ -572,10 +559,6 @@ public class ComboFrame
         header.update();
         menus.update();
         updateTitle();
-
-        if (layout.getLayoutType() == AbstractLayout.LayoutType.Combo) {
-            browser.requestFocusInWindow();
-        }
     }
 
     public boolean openSelected() {
@@ -672,35 +655,6 @@ public class ComboFrame
             menus.update();
         }
         return true;
-    }
-
-    public void showComboPerspective() {
-        layout.dispose();
-        layout = new ComboLayout(
-            templates,
-            editor,
-            history,
-            folders,
-            browserScroll,
-            info,
-            header,
-            this
-        );
-        setContentPane(layout);
-        validate();
-        repaint();
-
-        browser.requestFocusInWindow();
-
-        if (! isBrowserVisible) {
-            resume();
-            isBrowserVisible = true;
-        }
-        isEditorVisible = true;
-
-        updateDisabledEditorText();
-
-        menus.update();
     }
 
     // The browser menu may want to suppress things in editor layout
