@@ -11,6 +11,8 @@ import com.lightcrafts.ui.browser.view.ImageBrowserFooter;
 import com.lightcrafts.ui.browser.view.ImageBrowserScrollPane;
 import com.lightcrafts.ui.editor.DocUndoHistory;
 import com.lightcrafts.ui.editor.Editor;
+import com.lightcrafts.ui.frame.ComboFrameBrowserController;
+import com.lightcrafts.ui.frame.ComboFrameController;
 import com.lightcrafts.ui.layout.FadingTabConfiguration;
 import com.lightcrafts.ui.layout.SmartSplitPane;
 import com.lightcrafts.ui.metadata2.MetadataScroll;
@@ -41,24 +43,24 @@ public class BrowserLayout extends AbstractLayout {
     private BrowserControls browserCtrls;
     private JComponent toolBar;
     private ImageBrowserFooter footer;
-    private final ComboFrame frame;
+    private final ComboFrameBrowserController controller;
 
     public BrowserLayout(
-        TemplateControl templates,
-        Editor editor,
-        DocUndoHistory history,
-        FolderCtrl folders,
-        ImageBrowserScrollPane browser,
-        MetadataScroll info,
-        LayoutHeader header,
-        ComboFrame frame // TODO: make this a little thinner...
+            TemplateControl templates,
+            Editor editor,
+            DocUndoHistory history,
+            FolderCtrl folders,
+            ImageBrowserScrollPane browser,
+            MetadataScroll info,
+            LayoutHeader header,
+            ComboFrameBrowserController controller
     ) {
         super(
             LayoutType.Browser,
             templates, editor, history, folders, browser, info, header
         );
 
-        this.frame = frame;
+        this.controller = controller;
 
         initToolBar();
 
@@ -173,7 +175,7 @@ public class BrowserLayout extends AbstractLayout {
         if (browserCtrls != null) {
             browserCtrls.dispose();
         }
-        browserCtrls = new BrowserControls(browser, frame);
+        browserCtrls = new BrowserControls(browser, controller);
         toolBar = Box.createHorizontalBox();
         // toolBar.add(Box.createHorizontalGlue());
         toolBar.add(browserCtrls);
