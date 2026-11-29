@@ -3,22 +3,23 @@
 
 package com.lightcrafts.ui.browser.ctrls;
 
-import static com.lightcrafts.ui.browser.ctrls.Locale.LOCALE;
+import com.lightcrafts.app.CollapseButton;
 import com.lightcrafts.ui.browser.model.ImageDatumComparator;
 import com.lightcrafts.ui.browser.view.AbstractImageBrowser;
 import com.lightcrafts.ui.browser.view.ImageBrowserEvent;
 import com.lightcrafts.ui.browser.view.ImageBrowserListener;
 import com.lightcrafts.ui.browser.view.ImageBrowserScrollPane;
+import com.lightcrafts.ui.frame.ComboFrameBrowserController;
 import com.lightcrafts.ui.layout.ToggleTitleBorder;
 import com.lightcrafts.ui.toolkit.BoxedButton;
-import com.lightcrafts.ui.frame.ComboFrame;
-import com.lightcrafts.app.CollapseButton;
 
 import javax.swing.*;
 import javax.swing.border.Border;
+import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.*;
+
+import static com.lightcrafts.ui.browser.ctrls.Locale.LOCALE;
 
 /**
  * A container for the various browser control widgets, and also a place where
@@ -38,7 +39,7 @@ public class BrowserControls extends Box {
 
     private JLabel browserError;
 
-    public BrowserControls(final ImageBrowserScrollPane browserScroll, ComboFrame frame) {
+    public BrowserControls(final ImageBrowserScrollPane browserScroll, ComboFrameBrowserController controller) {
         super(BoxLayout.X_AXIS);
 
         AbstractImageBrowser browser = browserScroll.getBrowser();
@@ -69,7 +70,7 @@ public class BrowserControls extends Box {
         );
         //BoxedButton size      = new BoxedButton(LOCALE.get("SizeBorderTitle"),      sizeSlider);
 
-        BoxedButton collapse  = new BoxedButton(LOCALE.get("CollapseBorderTitle"),  new CollapseButton(frame));
+        BoxedButton collapse  = new BoxedButton(LOCALE.get("CollapseBorderTitle"),  new CollapseButton(controller));
         BoxedButton latest    = new BoxedButton(LOCALE.get("SelectBorderTitle"),    new SelectLatestButton(browser));
         BoxedButton trash     = new BoxedButton(LOCALE.get("TrashBorderTitle"),     new TrashButton(browser));
 
@@ -143,24 +144,13 @@ public class BrowserControls extends Box {
         browser.setCharacteristicSize(sizeValue);
     }
 
-    class Separator extends JSeparator {
+    private static class Separator extends JSeparator {
         Separator() {
             super(SwingConstants.VERTICAL);
             setMaximumSize(new Dimension(3, 32));
         }
     }
 
-/*
-        // add(Box.createHorizontalStrut(space));
-        // Box s = Box.createHorizontalBox();
-        JSeparator separator = new JSeparator(SwingConstants.VERTICAL);
-        // s.add(separator);
-        // separator.setLayout(new BoxLayout(separator, BoxLayout.X_AXIS));
-        add(separator);
-        // add(Box.createHorizontalStrut(space));
-        add(Box.createHorizontalGlue());
-
- */
     public void dispose() {
         ToggleTitleBorder.unsetAllBorders(this);
     }

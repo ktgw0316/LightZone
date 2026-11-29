@@ -14,9 +14,7 @@ import com.lightcrafts.ui.browser.view.AbstractImageBrowser;
 import com.lightcrafts.ui.browser.view.BrowserFactory;
 import com.lightcrafts.ui.browser.view.ImageBrowserEvent;
 import com.lightcrafts.ui.editor.assoc.DocumentDatabase;
-import com.lightcrafts.ui.editor.Document;
 import com.lightcrafts.ui.editor.DisabledEditor;
-import com.lightcrafts.ui.editor.Editor;
 import com.lightcrafts.ui.browser.model.PreviewUpdater;
 import com.lightcrafts.utils.filecache.FileCacheFactory;
 import com.lightcrafts.utils.thread.ProgressThread;
@@ -26,6 +24,7 @@ import java.awt.EventQueue;
 import java.awt.dnd.DnDConstants;
 import java.awt.image.RenderedImage;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -81,6 +80,28 @@ public final class ComboFrameBrowserController {
         view.setDisabledEditorText(disabledEditorText());
         view.setRecentFolder(folder);
         windowController.updateTitle();
+    }
+
+    public void collapse() {
+        AbstractImageBrowser browser = view.browser();
+        if (!BrowserFactory.isCollapsed(browser)) {
+            ArrayList<File> files = browser.getSelectedFiles();
+            view.disposeBrowser();
+            view.installBrowser(BrowserFactory.createCollapsed(view.imageList()));
+            view.browser().setSelectedFiles(files);
+            view.updateMenus();
+        }
+    }
+
+    public void expand() {
+        AbstractImageBrowser browser = view.browser();
+        if (BrowserFactory.isCollapsed(browser)) {
+            ArrayList<File> files = browser.getSelectedFiles();
+            view.disposeBrowser();
+            view.installBrowser(BrowserFactory.createExpanded(view.imageList()));
+            view.browser().setSelectedFiles(files);
+            view.updateMenus();
+        }
     }
 
     public void navigateToFolder(File folder) {

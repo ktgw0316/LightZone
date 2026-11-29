@@ -42,7 +42,7 @@ public final class ComboFrameController implements ImageBrowserListener,
 
     private final ComboFrameView view;
     private final ComboFrameDocumentController documentController;
-    private final ComboFrameBrowserController browserController;
+    final ComboFrameBrowserController browserController;
     private final ComboFrameWindowController windowController;
     private PropertyChangeListener toolButtonListener;
     private final TemplateProvider templateProvider = new TemplateProvider() {

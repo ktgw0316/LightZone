@@ -2,16 +2,15 @@
 
 package com.lightcrafts.app;
 
-import com.lightcrafts.ui.frame.ComboFrame;
-
-import static com.lightcrafts.app.Locale.LOCALE;
 import com.lightcrafts.ui.browser.view.BrowserFactory;
+import com.lightcrafts.ui.frame.ComboFrameBrowserController;
 import com.lightcrafts.ui.toolkit.CoolToggleButton;
 import com.lightcrafts.ui.toolkit.IconFactory;
 
 import javax.swing.*;
 import java.awt.event.ItemEvent;
-import java.awt.event.ItemListener;
+
+import static com.lightcrafts.app.Locale.LOCALE;
 
 public class CollapseButton extends CoolToggleButton {
 
@@ -25,35 +24,27 @@ public class CollapseButton extends CoolToggleButton {
     private final static Icon ExpandIcon =
         IconFactory.createInvertedIcon(UndoButton.class, "stacked.png");
 
-    public CollapseButton(final ComboFrame frame) {
+    public CollapseButton(final ComboFrameBrowserController browserController) {
         // Initialize collapsed
         setIcon(CollapseIcon);
         setToolTipText(CollapseToolTip);
-        // setSelectedIcon(ExpandIcon);
-        // setRolloverIcon(null);
 
         if (BrowserFactory.isDefaultCollapsed()) {
             setSelected(true);
             setToolTipText(ExpandToolTip);
         }
-        addItemListener(
-            new ItemListener() {
-                public void itemStateChanged(ItemEvent event) {
-                    if (event.getStateChange() == ItemEvent.SELECTED) {
-                        frame.setBrowserCollapsed();
-                        CollapseButton.this.setIcon(ExpandIcon);
-                        // setRolloverIcon(ExpandIcon);
-                        setToolTipText(ExpandToolTip);
-                    }
-                    else {
-                        frame.setBrowserExpanded();
-                        CollapseButton.this.setIcon(ExpandIcon);
-                        // setRolloverIcon(CollapseIcon);
-                        setToolTipText(CollapseToolTip);
-                    }
-                }
+        addItemListener(event -> {
+            if (event.getStateChange() == ItemEvent.SELECTED) {
+                browserController.collapse();
+                CollapseButton.this.setIcon(ExpandIcon);
+                setToolTipText(ExpandToolTip);
             }
-        );
+            else {
+                browserController.expand();
+                CollapseButton.this.setIcon(ExpandIcon);
+                setToolTipText(CollapseToolTip);
+            }
+        });
         setEnabled(true);
     }
 }
