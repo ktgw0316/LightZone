@@ -1,13 +1,13 @@
 buildscript {
-  repositories {
-    gradlePluginPortal()
-  }
-  dependencies {
-    classpath("org.beryx.runtime:org.beryx.runtime.gradle.plugin:2.0.1")
-    classpath("org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.6.4")
-    classpath("org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin:2.4.10")
-    classpath("org.jetbrains.kotlin:kotlin-reflect:2.4.10")
-  }
+    repositories {
+        gradlePluginPortal()
+    }
+    dependencies {
+        classpath("org.beryx.runtime:org.beryx.runtime.gradle.plugin:2.0.1")
+        classpath("org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.6.4")
+        classpath("org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin:2.4.10")
+        classpath("org.jetbrains.kotlin:kotlin-reflect:2.4.10")
+    }
 }
 apply(plugin = "org.jetbrains.kotlin.jvm")
 
@@ -15,6 +15,8 @@ plugins {
     id("lightzone.java-conventions")
     id("io.github.jwharm.flatpak-gradle-generator") version "1.8.0"
     id("com.gorylenko.gradle-git-properties") version "4.0.1"
+    id("org.jetbrains.compose") version "1.12.2"
+    id("org.jetbrains.kotlin.plugin.compose") version "2.4.10"
 }
 
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
@@ -22,6 +24,8 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 }
 
 dependencies {
+    implementation(compose.desktop.currentOs)
+    implementation("org.jetbrains.compose.material3:material3:1.9.0")
     implementation("com.formdev:flatlaf:3.7.1")
     implementation("com.formdev:flatlaf-intellij-themes:3.7.1")
     implementation("com.github.jiconfont:jiconfont-swing:1.0.1")
@@ -64,7 +68,7 @@ tasks {
     named("run") {
         enabled = false
     }
-    register<Exec> ("coprocesses") {
+    register<Exec>("coprocesses") {
         commandLine(MAKE, "-C", "coprocesses", "-j", "-s")
         doLast {
             copy {
@@ -74,7 +78,7 @@ tasks {
             }
         }
     }
-    register<Exec> ("cleanCoprocesses") {
+    register<Exec>("cleanCoprocesses") {
         commandLine(MAKE, "-C", "coprocesses", "-j", "-s", "clean")
         doLast {
             val dcraw = File(nativeLibPath, "dcraw_lz*")
@@ -122,7 +126,7 @@ tasks {
         dependsOn("cleanCoprocesses", "cleanJni")
     }
     flatpakGradleGenerator {
-       outputFile = file("../flatpak-sources.json")
-       downloadDirectory.set("./offline-repository")
+        outputFile = file("../flatpak-sources.json")
+        downloadDirectory.set("./offline-repository")
     }
 }
