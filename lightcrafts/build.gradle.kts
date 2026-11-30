@@ -15,6 +15,8 @@ plugins {
     id("lightzone.java-conventions")
     id("io.github.jwharm.flatpak-gradle-generator") version "1.8.0"
     id("com.gorylenko.gradle-git-properties") version "4.0.1"
+    id("org.jetbrains.compose") version "1.12.2"
+    id("org.jetbrains.kotlin.plugin.compose") version "2.4.10"
 }
 
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
@@ -22,6 +24,8 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 }
 
 dependencies {
+    implementation(compose.desktop.currentOs)
+    implementation("org.jetbrains.compose.material3:material3:1.9.0")
     implementation("com.formdev:flatlaf:3.7.1")
     implementation("com.formdev:flatlaf-intellij-themes:3.7.1")
     implementation("com.github.jiconfont:jiconfont-swing:1.0.1")

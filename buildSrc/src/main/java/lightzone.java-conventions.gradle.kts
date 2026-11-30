@@ -17,6 +17,7 @@ group = "com.lightcrafts"
 version = rootProject.file("lightcrafts/version.txt").readText().trim().substringBefore('~')
 
 repositories {
+    google()
     mavenCentral()
     maven { url = uri("https://repo.osgeo.org/repository/release/") }
     maven { url = uri("../offline-repository") }
