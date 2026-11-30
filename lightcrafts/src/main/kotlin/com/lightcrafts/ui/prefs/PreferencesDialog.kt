@@ -8,12 +8,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Text
@@ -24,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.background
 import androidx.compose.ui.awt.ComposeDialog
 import androidx.compose.ui.unit.dp
 import com.lightcrafts.application.prefs.PreferencesMessage
@@ -66,7 +67,7 @@ class PreferencesDialog private constructor() {
             dialog.defaultCloseOperation = WindowConstants.DISPOSE_ON_CLOSE
             dialog.isResizable = false
             dialog.setContent {
-                MaterialTheme {
+                PreferencesTheme {
                     PreferencesDialogContent(
                         initialModel = model,
                         defaultExportOptions = defaultExportOptions,
@@ -122,7 +123,9 @@ private fun PreferencesDialogContent(
     }
 
     Column(
-        modifier = Modifier.width(760.dp).height(620.dp).padding(16.dp)
+        modifier = Modifier.width(760.dp).height(620.dp)
+            .background(MaterialTheme.colorScheme.background)
+            .padding(16.dp)
             .onPreviewKeyEvent { event ->
                 if (event.key == Key.Escape &&
                     event.type == KeyEventType.KeyDown
@@ -178,10 +181,18 @@ private fun PreferencesDialogContent(
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
             horizontalArrangement = Arrangement.End,
         ) {
-            TextButton(onClick = onClose) {
+            TextButton(
+                onClick = onClose,
+                colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            ) {
                 Text(LOCALE.get("PreferencesDialogCancelButton"))
             }
             TextButton(
+                colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
                 onClick = {
                     onClose()
                     dispatch(PreferencesMessage.Apply())

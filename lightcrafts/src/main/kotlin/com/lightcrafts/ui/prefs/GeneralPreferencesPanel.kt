@@ -19,11 +19,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PlainTooltip
@@ -179,6 +181,7 @@ internal fun GeneralPreferencesPanel(
                     )
                     PreferenceTooltip(LOCALE.get("ScratchFileItemToolTip")) {
                         Button(
+                            colors = preferenceButtonColors(),
                             onClick = {
                                 dispatch(PreferencesMessage.ChooseScratchDirectory())
                             },
@@ -209,6 +212,7 @@ internal fun GeneralPreferencesPanel(
                             LOCALE.get("DisplayProfileItemToolTip"),
                         ) {
                             Button(
+                                colors = preferenceButtonColors(),
                                 onClick = {
                                     dispatch(
                                         PreferencesMessage.ChooseDisplayProfile(),
@@ -249,6 +253,7 @@ internal fun GeneralPreferencesPanel(
                         LOCALE.get("BrowserCacheItemClearToolTip"),
                     ) {
                         Button(
+                            colors = preferenceButtonColors(),
                             onClick = {
                                 dispatch(PreferencesMessage.ClearBrowserCache())
                             },
@@ -344,6 +349,7 @@ internal fun GeneralPreferencesPanel(
                 onHelpChange = onHelpChange,
             ) {
                 Button(
+                    colors = preferenceButtonColors(),
                     onClick = {
                         dispatch(PreferencesMessage.ClearPreferences())
                     },
@@ -436,7 +442,12 @@ private fun DropdownChoice(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box(modifier) {
-        OutlinedButton(onClick = { expanded = true }) {
+        OutlinedButton(
+            onClick = { expanded = true },
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
+        ) {
             Text(selected)
         }
         DropdownMenu(
@@ -496,6 +507,12 @@ private fun PreferenceTooltip(
         content = content,
     )
 }
+
+@Composable
+private fun preferenceButtonColors() = ButtonDefaults.buttonColors(
+    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    contentColor = MaterialTheme.colorScheme.onSurface,
+)
 
 @Composable
 internal fun HelpTextArea(text: String) {
