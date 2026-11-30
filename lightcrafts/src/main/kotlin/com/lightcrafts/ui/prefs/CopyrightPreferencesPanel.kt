@@ -6,10 +6,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lightcrafts.application.prefs.PreferencesMessage
 import com.lightcrafts.application.prefs.PreferencesModel
+import com.lightcrafts.ui.components.CompactOutlinedTextField
 
 import com.lightcrafts.ui.prefs.Locale.LOCALE
 
@@ -41,7 +45,7 @@ internal fun CopyrightPreferencesPanel(
                     LOCALE.get("CreatorLabel") + ':',
                     modifier = Modifier.width(110.dp).padding(end = 8.dp),
                 )
-                OutlinedTextField(
+                CompactOutlinedTextField(
                     value = settings.creatorText() ?: "",
                     onValueChange = {
                         dispatch(PreferencesMessage.CreatorChanged(it))
@@ -54,7 +58,7 @@ internal fun CopyrightPreferencesPanel(
                     singleLine = true,
                 )
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
@@ -62,9 +66,9 @@ internal fun CopyrightPreferencesPanel(
             ) {
                 Text(
                     LOCALE.get("CopyrightLabel") + ':',
-                    modifier = Modifier.width(110.dp).padding(top = 16.dp, end = 8.dp),
+                    modifier = Modifier.width(110.dp).padding(top = 8.dp, end = 8.dp),
                 )
-                OutlinedTextField(
+                CompactOutlinedTextField(
                     value = settings.copyrightText() ?: "",
                     onValueChange = {
                         dispatch(PreferencesMessage.CopyrightChanged(it))
@@ -76,10 +80,17 @@ internal fun CopyrightPreferencesPanel(
                     modifier = Modifier.width(250.dp).height(150.dp),
                     minLines = 5,
                     maxLines = 5,
+                    compactHeight = false,
                 )
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(8.dp))
             Button(
+                modifier = Modifier.heightIn(min = 32.dp, max = 36.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
                 onClick = {
                     dispatch(PreferencesMessage.RevertCopyrightDefaults())
                 },

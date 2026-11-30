@@ -1,45 +1,28 @@
 package com.lightcrafts.ui.prefs
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Tab
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.ComposeDialog
+import androidx.compose.ui.input.key.*
 import androidx.compose.ui.unit.dp
 import com.lightcrafts.application.prefs.PreferencesMessage
 import com.lightcrafts.application.prefs.PreferencesModel
-import com.lightcrafts.application.prefs.SaveFormatPreferenceWorkflow
 import com.lightcrafts.application.prefs.PreferencesUpdate
+import com.lightcrafts.application.prefs.SaveFormatPreferenceWorkflow
 import com.lightcrafts.domain.prefs.SaveFormat
 import com.lightcrafts.image.export.ImageExportOptions
+import com.lightcrafts.ui.LightZoneTheme
+import com.lightcrafts.ui.prefs.Locale.LOCALE
 import com.lightcrafts.utils.Version
 import java.awt.Component
 import java.awt.Dialog
 import java.awt.Window
 import javax.swing.SwingUtilities
 import javax.swing.WindowConstants
-
-import com.lightcrafts.ui.prefs.Locale.LOCALE
 
 class PreferencesDialog private constructor() {
     companion object {
@@ -66,14 +49,18 @@ class PreferencesDialog private constructor() {
             dialog.defaultCloseOperation = WindowConstants.DISPOSE_ON_CLOSE
             dialog.isResizable = false
             dialog.setContent {
-                MaterialTheme {
-                    PreferencesDialogContent(
-                        initialModel = model,
-                        defaultExportOptions = defaultExportOptions,
-                        effectHandler = effectHandler,
-                        ui = ui,
-                        onClose = dialog::dispose,
-                    )
+                LightZoneTheme {
+                    CompositionLocalProvider(
+                        LocalMinimumInteractiveComponentSize provides 32.dp,
+                    ) {
+                        PreferencesDialogContent(
+                            initialModel = model,
+                            defaultExportOptions = defaultExportOptions,
+                            effectHandler = effectHandler,
+                            ui = ui,
+                            onClose = dialog::dispose,
+                        )
+                    }
                 }
             }
             dialog.pack()
@@ -84,7 +71,7 @@ class PreferencesDialog private constructor() {
 }
 
 @Composable
-private fun PreferencesDialogContent(
+internal fun PreferencesDialogContent(
     initialModel: PreferencesModel,
     defaultExportOptions: ImageExportOptions,
     effectHandler: PreferencesEffectHandler,
@@ -122,7 +109,9 @@ private fun PreferencesDialogContent(
     }
 
     Column(
-        modifier = Modifier.width(760.dp).height(620.dp).padding(16.dp)
+        modifier = Modifier.width(760.dp)
+            .background(MaterialTheme.colorScheme.background)
+            .padding(12.dp)
             .onPreviewKeyEvent { event ->
                 if (event.key == Key.Escape &&
                     event.type == KeyEventType.KeyDown
@@ -150,7 +139,7 @@ private fun PreferencesDialogContent(
                 )
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
         when (selectedTab) {
             0 -> GeneralPreferencesPanel(
                 model = model,
@@ -175,13 +164,25 @@ private fun PreferencesDialogContent(
             )
         }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             horizontalArrangement = Arrangement.End,
         ) {
-            TextButton(onClick = onClose) {
+            TextButton(
+                modifier = Modifier.heightIn(min = 32.dp, max = 36.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                onClick = onClose,
+                colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            ) {
                 Text(LOCALE.get("PreferencesDialogCancelButton"))
             }
             TextButton(
+                modifier = Modifier.heightIn(min = 32.dp, max = 36.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
                 onClick = {
                     onClose()
                     dispatch(PreferencesMessage.Apply())

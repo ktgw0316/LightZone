@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -24,13 +26,12 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
@@ -47,10 +48,10 @@ import androidx.compose.ui.unit.dp
 import com.lightcrafts.application.prefs.PreferencesMessage
 import com.lightcrafts.application.prefs.PreferencesModel
 import com.lightcrafts.domain.prefs.InteractiveUpdateFrequency
-import java.util.Locale as JavaLocale
-import kotlin.math.roundToInt
-
+import com.lightcrafts.ui.components.CompactOutlinedTextField
 import com.lightcrafts.ui.prefs.Locale.LOCALE
+import kotlin.math.roundToInt
+import java.util.Locale as JavaLocale
 
 @Composable
 internal fun GeneralPreferencesPanel(
@@ -169,7 +170,7 @@ internal fun GeneralPreferencesPanel(
                 onHelpChange = onHelpChange,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
+                    CompactOutlinedTextField(
                         value = settings.scratchDirectory(),
                         onValueChange = {},
                         readOnly = true,
@@ -179,6 +180,11 @@ internal fun GeneralPreferencesPanel(
                     )
                     PreferenceTooltip(LOCALE.get("ScratchFileItemToolTip")) {
                         Button(
+                            modifier = Modifier.heightIn(min = 32.dp, max = 36.dp),
+                            contentPadding = PaddingValues(
+                                horizontal = 12.dp,
+                                vertical = 4.dp,
+                            ),
                             onClick = {
                                 dispatch(PreferencesMessage.ChooseScratchDirectory())
                             },
@@ -197,7 +203,7 @@ internal fun GeneralPreferencesPanel(
                     onHelpChange = onHelpChange,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedTextField(
+                        CompactOutlinedTextField(
                             value = settings.displayProfilePath(),
                             onValueChange = {},
                             readOnly = true,
@@ -209,6 +215,11 @@ internal fun GeneralPreferencesPanel(
                             LOCALE.get("DisplayProfileItemToolTip"),
                         ) {
                             Button(
+                                modifier = Modifier.heightIn(min = 32.dp, max = 36.dp),
+                                contentPadding = PaddingValues(
+                                    horizontal = 12.dp,
+                                    vertical = 4.dp,
+                                ),
                                 onClick = {
                                     dispatch(
                                         PreferencesMessage.ChooseDisplayProfile(),
@@ -249,6 +260,11 @@ internal fun GeneralPreferencesPanel(
                         LOCALE.get("BrowserCacheItemClearToolTip"),
                     ) {
                         Button(
+                            modifier = Modifier.heightIn(min = 32.dp, max = 36.dp),
+                            contentPadding = PaddingValues(
+                                horizontal = 12.dp,
+                                vertical = 4.dp,
+                            ),
                             onClick = {
                                 dispatch(PreferencesMessage.ClearBrowserCache())
                             },
@@ -344,6 +360,11 @@ internal fun GeneralPreferencesPanel(
                 onHelpChange = onHelpChange,
             ) {
                 Button(
+                    modifier = Modifier.heightIn(min = 32.dp, max = 36.dp),
+                    contentPadding = PaddingValues(
+                        horizontal = 12.dp,
+                        vertical = 4.dp,
+                    ),
                     onClick = {
                         dispatch(PreferencesMessage.ClearPreferences())
                     },
@@ -414,11 +435,12 @@ private fun PreferenceRow(
     }
     Row(
         modifier = Modifier.fillMaxWidth()
+            .heightIn(min = 32.dp)
             .hoverable(interactionSource)
-            .padding(vertical = 3.dp),
+            .padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, modifier = Modifier.width(190.dp).padding(end = 8.dp))
+        Text(label, modifier = Modifier.width(220.dp).padding(end = 8.dp))
         Row(
             modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
@@ -436,7 +458,14 @@ private fun DropdownChoice(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box(modifier) {
-        OutlinedButton(onClick = { expanded = true }) {
+        OutlinedButton(
+            modifier = Modifier.heightIn(min = 32.dp, max = 36.dp),
+            contentPadding = PaddingValues(
+                horizontal = 12.dp,
+                vertical = 4.dp,
+            ),
+            onClick = { expanded = true },
+        ) {
             Text(selected)
         }
         DropdownMenu(
