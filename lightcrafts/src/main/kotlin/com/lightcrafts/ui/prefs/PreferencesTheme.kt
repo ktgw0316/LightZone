@@ -19,8 +19,7 @@ private fun colorSchemeFromLookAndFeel() = run {
     val panel = uiColor("OptionPane.background")
         ?: uiColor("Panel.background")
         ?: Color(0xFF303030)
-    val foreground = uiColor("Label.foreground")
-        ?: Color(0xFFE5E5E5)
+    val foreground = Color.White
     val accent = uiColor("Component.accentColor")
         ?: uiColor("List.selectionBackground")
         ?: Color(0xFFFE9B0E)

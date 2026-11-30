@@ -18,12 +18,15 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.background
 import androidx.compose.ui.awt.ComposeDialog
 import androidx.compose.ui.unit.dp
@@ -68,13 +71,17 @@ class PreferencesDialog private constructor() {
             dialog.isResizable = false
             dialog.setContent {
                 PreferencesTheme {
-                    PreferencesDialogContent(
-                        initialModel = model,
-                        defaultExportOptions = defaultExportOptions,
-                        effectHandler = effectHandler,
-                        ui = ui,
-                        onClose = dialog::dispose,
-                    )
+                    CompositionLocalProvider(
+                        LocalContentColor provides Color.White,
+                    ) {
+                        PreferencesDialogContent(
+                            initialModel = model,
+                            defaultExportOptions = defaultExportOptions,
+                            effectHandler = effectHandler,
+                            ui = ui,
+                            onClose = dialog::dispose,
+                        )
+                    }
                 }
             }
             dialog.pack()
