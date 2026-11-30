@@ -44,6 +44,7 @@ import com.lightcrafts.image.types.TIFFImageType
 import com.lightcrafts.model.RenderingIntent
 import com.lightcrafts.platform.Platform
 import com.lightcrafts.ui.export.ExportLogic
+import com.lightcrafts.ui.export.Locale.LOCALE as EXPORT_LOCALE
 import java.awt.color.ICC_Profile
 
 import com.lightcrafts.ui.prefs.Locale.LOCALE
@@ -57,11 +58,11 @@ internal fun SavePreferencesPanel(
 ) {
     val sizes = remember {
         listOf(
-            LOCALE.get("FitWithin1024") to 1024,
-            LOCALE.get("FitWithin1536") to 1536,
-            LOCALE.get("FitWithin2048") to 2048,
-            LOCALE.get("FitWithin2560") to 2560,
-            LOCALE.get("DontLimit") to 0,
+            EXPORT_LOCALE.get("FitWithin1024") to 1024,
+            EXPORT_LOCALE.get("FitWithin1536") to 1536,
+            EXPORT_LOCALE.get("FitWithin2048") to 2048,
+            EXPORT_LOCALE.get("FitWithin2560") to 2560,
+            EXPORT_LOCALE.get("DontLimit") to 0,
         )
     }
     Column(modifier) {
@@ -84,7 +85,7 @@ internal fun SavePreferencesPanel(
             val fileOptions = selectedOptions as? ImageFileExportOptions
             if (fileOptions != null) {
                 ColorProfileChoice(fileOptions)
-                ExportOptionRow(LOCALE.get("ResizeToLabel")) {
+                ExportOptionRow(EXPORT_LOCALE.get("ResizeToLabel")) {
                 val defaultSize = sizes.firstOrNull {
                         it.second == fileOptions.resizeWidth.value
                     }?.first ?: sizes.first().first
@@ -133,7 +134,7 @@ private fun ColorProfileChoice(options: ImageFileExportOptions) {
         }
     }
     var expanded by remember { mutableStateOf(false) }
-    ExportOptionRow(LOCALE.get("ColorProfileLabel")) {
+    ExportOptionRow(EXPORT_LOCALE.get("ColorProfileLabel")) {
         Box {
             OutlinedButton(
                 onClick = { expanded = true },
@@ -177,7 +178,7 @@ private fun RenderingIntentChoice(options: ImageFileExportOptions) {
             ),
         )
     }
-    ExportOptionRow(LOCALE.get("RenderingIntentLabel")) {
+    ExportOptionRow(EXPORT_LOCALE.get("RenderingIntentLabel")) {
         DropdownChoice(
             selected = current.toString(),
             choices = intents.map { it.toString() },
@@ -197,7 +198,7 @@ private fun QualityControl(options: JPEGImageType.ExportOptions) {
     var quality by remember(options) {
         mutableStateOf(options.quality.value)
     }
-    ExportOptionRow(LOCALE.get("QualityLabel")) {
+    ExportOptionRow(EXPORT_LOCALE.get("QualityLabel")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Slider(
                 value = quality.coerceIn(0, 100).toFloat(),
@@ -223,7 +224,7 @@ private fun CompressionControl(options: TIFFImageType.ExportOptions) {
     var enabled by remember(options) {
         mutableStateOf(options.lzwCompression.value)
     }
-    ExportOptionRow(LOCALE.get("CompressionLabel")) {
+    ExportOptionRow(EXPORT_LOCALE.get("CompressionLabel")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(
                 checked = enabled,
@@ -240,15 +241,15 @@ private fun CompressionControl(options: TIFFImageType.ExportOptions) {
 @Composable
 private fun BitDepthChoice(options: TIFFImageType.ExportOptions) {
     val labels = listOf(
-        LOCALE.get("BitsPixel8") to 8,
-        LOCALE.get("BitsPixel16") to 16,
+        EXPORT_LOCALE.get("BitsPixel8") to 8,
+        EXPORT_LOCALE.get("BitsPixel16") to 16,
     )
     var selected by remember(options) {
         mutableStateOf(
             labels.first { it.second == options.bitsPerChannel.value }.first,
         )
     }
-    ExportOptionRow(LOCALE.get("BitDepthLabel")) {
+    ExportOptionRow(EXPORT_LOCALE.get("BitDepthLabel")) {
         DropdownChoice(
             selected = selected,
             choices = labels.map { it.first },
