@@ -39,6 +39,7 @@ jobs:
       if: startsWith(matrix.os, 'windows')
       uses: msys2/setup-msys2@v2
       with:
+        msystem: UCRT64
         update: true
         install: diffutils git iconv make
         pacboy: lcms2 libraw lensfun ntldd-git pkgconf toolchain
