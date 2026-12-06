@@ -15,7 +15,7 @@ plugins {
     id("lightzone.java-conventions")
     id("io.github.jwharm.flatpak-gradle-generator") version "1.8.0"
     id("com.gorylenko.gradle-git-properties") version "4.0.1"
-    id("org.jetbrains.compose") version "1.12.2"
+    id("org.jetbrains.compose") version "1.13.0"
     id("org.jetbrains.kotlin.plugin.compose") version "2.4.10"
 }
 

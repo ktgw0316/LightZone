@@ -207,23 +207,31 @@ internal fun GeneralPreferencesPanel(
                 requiresRestart = false,
                 onHelpChange = onHelpChange,
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                FlexBox(
+                    modifier = Modifier.fillMaxWidth(),
+                    config = {
+                        direction(FlexDirection.Row)
+                        alignItems(FlexAlignItems.Center)
+                        justifyContent(FlexJustifyContent.SpaceBetween)
+                    },
                 ) {
-                    RadioChoice(
-                        text = LOCALE.get("BrowserCacheItemLocalOption"),
-                        selected = settings.localBrowserCache(),
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        dispatch(PreferencesMessage.BrowserCacheScopeChanged(true))
+                        RadioChoice(
+                            text = LOCALE.get("BrowserCacheItemLocalOption"),
+                            selected = settings.localBrowserCache(),
+                        ) {
+                            dispatch(PreferencesMessage.BrowserCacheScopeChanged(true))
+                        }
+                        RadioChoice(
+                            text = LOCALE.get("BrowserCacheItemGlobalOption"),
+                            selected = !settings.localBrowserCache(),
+                        ) {
+                            dispatch(PreferencesMessage.BrowserCacheScopeChanged(false))
+                        }
                     }
-                    RadioChoice(
-                        text = LOCALE.get("BrowserCacheItemGlobalOption"),
-                        selected = !settings.localBrowserCache(),
-                    ) {
-                        dispatch(PreferencesMessage.BrowserCacheScopeChanged(false))
-                    }
-                    Spacer(Modifier.weight(1f))
                     PreferenceTooltip(
                         LOCALE.get("BrowserCacheItemClearToolTip"),
                     ) {

@@ -1,15 +1,6 @@
 package com.lightcrafts.ui.prefs
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -21,7 +12,6 @@ import androidx.compose.ui.unit.dp
 import com.lightcrafts.application.prefs.PreferencesMessage
 import com.lightcrafts.application.prefs.PreferencesModel
 import com.lightcrafts.ui.components.CompactOutlinedTextField
-
 import com.lightcrafts.ui.prefs.Locale.LOCALE
 
 @Composable
@@ -31,10 +21,13 @@ internal fun CopyrightPreferencesPanel(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
-        Column(
+        FlexBox(
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
+            config = {
+                direction(FlexDirection.Column)
+                alignItems(FlexAlignItems.Center)
+                gap(8.dp)
+            },
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -58,7 +51,6 @@ internal fun CopyrightPreferencesPanel(
                     singleLine = true,
                 )
             }
-            Spacer(Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
@@ -83,7 +75,6 @@ internal fun CopyrightPreferencesPanel(
                     compactHeight = false,
                 )
             }
-            Spacer(Modifier.height(8.dp))
             Button(
                 modifier = Modifier.heightIn(min = 32.dp, max = 36.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),

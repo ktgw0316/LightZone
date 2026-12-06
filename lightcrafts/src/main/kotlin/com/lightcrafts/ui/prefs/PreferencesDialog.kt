@@ -3,7 +3,6 @@ package com.lightcrafts.ui.prefs
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.ComposeDialog
@@ -108,7 +107,7 @@ internal fun PreferencesDialogContent(
         }
     }
 
-    Column(
+    FlexBox(
         modifier = Modifier.width(760.dp)
             .background(MaterialTheme.colorScheme.background)
             .padding(12.dp)
@@ -122,6 +121,11 @@ internal fun PreferencesDialogContent(
                     false
                 }
             },
+        config = {
+            direction(FlexDirection.Column)
+            alignItems(FlexAlignItems.Center)
+            gap(8.dp)
+        },
     ) {
         PrimaryTabRow(selectedTabIndex = selectedTab) {
             listOf(
@@ -139,14 +143,13 @@ internal fun PreferencesDialogContent(
                 )
             }
         }
-        Spacer(Modifier.height(8.dp))
         when (selectedTab) {
             0 -> GeneralPreferencesPanel(
                 model = model,
                 dispatch = dispatch,
                 helpText = generalHelp,
                 onHelpChange = { generalHelp = it },
-                modifier = Modifier.weight(1f).fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().flex { grow(1f) },
             )
             1 -> SavePreferencesPanel(
                 selectedOptions = selectedExportOptions,
@@ -155,12 +158,12 @@ internal fun PreferencesDialogContent(
                     selectedExportOptions = options
                     dispatch(PreferencesMessage.SaveFormatChanged(formatFor(options)))
                 },
-                modifier = Modifier.weight(1f).fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().flex { grow(1f) },
             )
             else -> CopyrightPreferencesPanel(
                 settings = model.copyright(),
                 dispatch = dispatch,
-                modifier = Modifier.weight(1f).fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().flex { grow(1f) },
             )
         }
         Row(
