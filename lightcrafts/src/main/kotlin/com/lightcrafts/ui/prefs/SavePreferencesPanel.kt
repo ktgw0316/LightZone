@@ -73,8 +73,8 @@ internal fun SavePreferencesPanel(
                     choices = sizes.map { it.first },
                 ) { label ->
                     val size = sizes.first { it.first == label }.second
-                    fileOptions.resizeWidth.setValue(size)
-                    fileOptions.resizeHeight.setValue(size)
+                    fileOptions.resizeWidth.value = size
+                    fileOptions.resizeHeight.value = size
                     selectedSize = label
                     }
                 }
@@ -137,7 +137,7 @@ private fun ColorProfileChoice(options: ImageFileExportOptions) {
                             text = { Text(name) },
                             onClick = {
                                 expanded = false
-                                options.colorProfile.setValue(name)
+                                options.colorProfile.value = name
                                 currentName = name
                             },
                         )
@@ -165,10 +165,8 @@ private fun RenderingIntentChoice(options: ImageFileExportOptions) {
             choices = intents.map { it.toString() },
         ) { selected ->
             val intent = intents.first { it.toString() == selected }
-            options.renderingIntent.setValue(renderingIntentCode(intent))
-            options.blackPointCompensation.setValue(
-                intent == RenderingIntent.RELATIVE_COLORIMETRIC_BP,
-            )
+            options.renderingIntent.value = renderingIntentCode(intent)
+            options.blackPointCompensation.value = intent == RenderingIntent.RELATIVE_COLORIMETRIC_BP
             current = intent
         }
     }
@@ -185,7 +183,7 @@ private fun QualityControl(options: JPEGImageType.ExportOptions) {
                 value = quality.coerceIn(0, 100).toFloat(),
                 onValueChange = {
                     quality = it.toInt()
-                    options.quality.setValue(quality)
+                    options.quality.value = quality
                 },
                 valueRange = 0f..100f,
                 steps = 99,
@@ -211,7 +209,7 @@ private fun CompressionControl(options: TIFFImageType.ExportOptions) {
                 checked = enabled,
                 onCheckedChange = {
                     enabled = it
-                    options.lzwCompression.setValue(it)
+                    options.lzwCompression.value = it
                 },
             )
             Text("LZW")
@@ -235,9 +233,7 @@ private fun BitDepthChoice(options: TIFFImageType.ExportOptions) {
             selected = selected,
             choices = labels.map { it.first },
         ) { label ->
-            options.bitsPerChannel.setValue(
-                labels.first { it.first == label }.second,
-            )
+            options.bitsPerChannel.value = labels.first { it.first == label }.second
             selected = label
         }
     }
@@ -254,7 +250,7 @@ private fun ResolutionControl(options: ImageFileExportOptions) {
             onValueChange = { value ->
                 text = value
                 value.toIntOrNull()?.takeIf { it > 0 }?.let {
-                    options.resolution.setValue(it)
+                    options.resolution.value = it
                 }
             },
             modifier = Modifier.width(112.dp).onPreviewKeyEvent { event ->
@@ -272,7 +268,7 @@ private fun ResolutionControl(options: ImageFileExportOptions) {
                             else -> (current - 1).coerceAtLeast(1)
                         }
                         text = next.toString()
-                        options.resolution.setValue(next)
+                        options.resolution.value = next
                         true
                     }
                 }
