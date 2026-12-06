@@ -14,7 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 private val AppDarkColors = darkColorScheme(
-    primary = Color(0xFFFF9800),
+    primary = Color(0xFFCF8E6D),
     onPrimary = Color(0xFF212121),
     primaryContainer = Color(0xFF404040),
     onPrimaryContainer = Color(0xFFFFFFFF),
