@@ -526,18 +526,6 @@ private fun PreferenceTooltip(
     )
 }
 
-@Composable
-internal fun HelpTextArea(text: String) {
-    Column(
-        modifier = Modifier.fillMaxWidth()
-            .height(70.dp)
-            .border(BorderStroke(1.dp, Color.Gray))
-            .padding(horizontal = 4.dp, vertical = 2.dp),
-    ) {
-        Text(text)
-    }
-}
-
 private fun languageToItem(language: String): String {
     val normalized = language.trim()
     if (normalized.isEmpty()) return "(System Default)"
