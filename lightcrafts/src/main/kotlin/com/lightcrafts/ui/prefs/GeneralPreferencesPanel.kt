@@ -82,7 +82,6 @@ internal fun GeneralPreferencesPanel(
                                 )
                             },
                             valueRange = minimum.toFloat()..maximum.toFloat(),
-                            steps = (maximum - minimum - 1).coerceAtLeast(0),
                             modifier = Modifier.weight(1f),
                         )
                     } else {

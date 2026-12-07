@@ -186,7 +186,6 @@ private fun QualityControl(options: JPEGImageType.ExportOptions) {
                     options.quality.value = quality
                 },
                 valueRange = 0f..100f,
-                steps = 99,
                 modifier = Modifier.weight(1f),
             )
             Text(
