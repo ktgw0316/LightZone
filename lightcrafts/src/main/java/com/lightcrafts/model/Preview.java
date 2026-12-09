@@ -35,6 +35,10 @@ public abstract class Preview extends JComponent {
         );
     }
 
+    protected final void addPreviewComponent(Component comp, Object constraints, int index) {
+        super.addImpl(comp, constraints, index);
+    }
+
     /**
      * Previews may update depending on a cursor location.
      * @param p A Point in the coordinates of an Engine's Component that is the
