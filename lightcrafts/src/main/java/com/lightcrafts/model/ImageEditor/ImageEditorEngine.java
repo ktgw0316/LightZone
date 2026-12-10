@@ -22,6 +22,7 @@ import com.lightcrafts.jai.utils.Functions;
 import com.lightcrafts.jai.utils.LCTileCache;
 import com.lightcrafts.model.*;
 import com.lightcrafts.platform.Platform;
+import com.lightcrafts.shell.editor.preview.DropperPreview;
 import com.lightcrafts.utils.UserCanceledException;
 import com.lightcrafts.utils.thread.ProgressThread;
 import lombok.AccessLevel;
@@ -846,7 +847,7 @@ public class ImageEditorEngine implements Engine {
         exportType.putImage(imageInfo, exportImage, exportOptions, lzn, thread);
     }
 
-    Color getPixelValue(final int x, final int y) {
+    public Color getPixelValue(final int x, final int y) {
         // return getAveragedPixelValue(x, y);
         return getExactPixelValue(x, y);
     }
