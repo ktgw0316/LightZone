@@ -1,6 +1,5 @@
 package com.lightcrafts.ui.frame;
 
-import com.lightcrafts.app.AbstractLayout;
 import com.lightcrafts.image.ImageInfo;
 import com.lightcrafts.ui.HorizontalMouseWheelSupport;
 import com.lightcrafts.ui.browser.ctrls.FolderCtrl;
@@ -10,7 +9,6 @@ import com.lightcrafts.ui.editor.DisabledEditor;
 import com.lightcrafts.ui.editor.Document;
 import com.lightcrafts.ui.editor.Editor;
 
-import java.awt.event.MouseWheelEvent;
 import java.io.File;
 import java.util.Collection;
 
@@ -62,8 +60,6 @@ public interface ComboFrameView {
     boolean showBrowserPerspective();
 
     void ensureToolsVisible();
-
-    AbstractLayout currentLayout();
 
     void showEmptyFolderAdvice();
 

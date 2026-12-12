@@ -2,7 +2,14 @@
 
 package com.lightcrafts.ui.frame;
 
-import com.lightcrafts.app.*;
+import com.lightcrafts.app.AbstractLayout;
+import com.lightcrafts.app.Application;
+import com.lightcrafts.app.BrowserLayout;
+import com.lightcrafts.app.EditorLayout;
+import com.lightcrafts.app.LayoutHeader;
+import com.lightcrafts.app.Locale;
+import com.lightcrafts.app.LznImageGroupProvider;
+import com.lightcrafts.app.LznPreviewProvider;
 import com.lightcrafts.application.browser.BrowserSelectionStore;
 import com.lightcrafts.app.advice.AdviceManager;
 import com.lightcrafts.app.menu.ComboFrameMenuBar;
@@ -21,7 +28,10 @@ import com.lightcrafts.ui.browser.view.AbstractImageBrowser;
 import com.lightcrafts.ui.browser.view.BrowserFactory;
 import com.lightcrafts.ui.browser.view.ImageBrowserEvent;
 import com.lightcrafts.ui.browser.view.ImageBrowserScrollPane;
-import com.lightcrafts.ui.editor.*;
+import com.lightcrafts.ui.editor.DisabledEditor;
+import com.lightcrafts.ui.editor.DocUndoHistory;
+import com.lightcrafts.ui.editor.Document;
+import com.lightcrafts.ui.editor.Editor;
 import com.lightcrafts.ui.editor.assoc.DocumentDatabase;
 import com.lightcrafts.ui.metadata2.MetadataScroll;
 import com.lightcrafts.ui.templates.TemplateControl;
@@ -34,7 +44,6 @@ import java.awt.*;
 import java.awt.event.*;
 import java.io.File;
 import java.net.URL;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 
@@ -204,27 +213,12 @@ public class ComboFrame
             browserScroll,
             info,
             header,
-            this
+            controller.browserController
         );
-        switch (layout.getLayoutType()) {
-            case Browser:
-                isEditorVisible = false;
-                isBrowserVisible = true;
-                header.setBrowseSelected();
-                break;
-            case Editor:
-                isEditorVisible = true;
-                isBrowserVisible = false;
-                header.setEditSelected();
-                break;
-            case Combo:
-                isEditorVisible = true;
-                isBrowserVisible = true;
-                // Let modeButtons get initialized when layout changes.
-        }
-        if (! isBrowserVisible) {
-            images.pause();
-        }
+        isEditorVisible = false;
+        isBrowserVisible = true;
+        header.setBrowseSelected();
+
         folderListener = controller;
         folders.addSelectionListener(controller);
 
@@ -339,11 +333,6 @@ public class ComboFrame
     }
 
     @Override
-    public AbstractLayout currentLayout() {
-        return layout;
-    }
-
-    @Override
     public void showEmptyFolderAdvice() {
         advice.showEmptyFolderAdvice();
     }
@@ -361,16 +350,13 @@ public class ComboFrame
         if (images == null) {
             return "";
         }
-        switch (AbstractLayout.getRecentLayoutType()) {
-            case Editor:
-                return Locale.LOCALE.get("EditorLayoutDisabledEditorText");
-            case Combo:
-                return images.getAllImageData().size() > 0
-                        ? Locale.LOCALE.get("ComboLayoutDisabledEditorText") : null;
-            default:
-                return images.getAllImageData().size() > 0
-                        ? Locale.LOCALE.get("BrowserLayoutDisabledEditorText") : null;
-        }
+        final var recentType = AbstractLayout.getRecentLayoutType();
+        return switch (recentType) {
+            case Editor -> Locale.LOCALE.get("EditorLayoutDisabledEditorText");
+            case Browser -> !images.getAllImageData().isEmpty()
+                    ? Locale.LOCALE.get("BrowserLayoutDisabledEditorText") : null;
+            case null -> Locale.LOCALE.get("BrowserLayoutDisabledEditorText");
+        };
     }
 
     @Override
@@ -454,28 +440,6 @@ public class ComboFrame
     // layout.
     public void showFolder(File folder, boolean useCache) {
         controller.showFolder(folder, useCache);
-    }
-
-    public void setBrowserCollapsed() {
-        if (! BrowserFactory.isCollapsed(browser)) {
-            ArrayList<File> files = browser.getSelectedFiles();
-            unsetBrowser();
-            browser = BrowserFactory.createCollapsed(images);
-            setBrowser();
-            browser.setSelectedFiles(files);
-            menus.update();
-        }
-    }
-
-    public void setBrowserExpanded() {
-        if (BrowserFactory.isCollapsed(browser)) {
-            ArrayList<File> files = browser.getSelectedFiles();
-            unsetBrowser();
-            browser = BrowserFactory.createExpanded(images);
-            setBrowser();
-            browser.setSelectedFiles(files);
-            menus.update();
-        }
     }
 
     public void setImage(ImageInfo imageInfo) {
@@ -572,10 +536,6 @@ public class ComboFrame
         header.update();
         menus.update();
         updateTitle();
-
-        if (layout.getLayoutType() == AbstractLayout.LayoutType.Combo) {
-            browser.requestFocusInWindow();
-        }
     }
 
     public boolean openSelected() {
@@ -644,7 +604,7 @@ public class ComboFrame
                 browserScroll,
                 info,
                 header,
-                this
+                controller.browserController
             );
 
             browser.justShown = true;
@@ -672,35 +632,6 @@ public class ComboFrame
             menus.update();
         }
         return true;
-    }
-
-    public void showComboPerspective() {
-        layout.dispose();
-        layout = new ComboLayout(
-            templates,
-            editor,
-            history,
-            folders,
-            browserScroll,
-            info,
-            header,
-            this
-        );
-        setContentPane(layout);
-        validate();
-        repaint();
-
-        browser.requestFocusInWindow();
-
-        if (! isBrowserVisible) {
-            resume();
-            isBrowserVisible = true;
-        }
-        isEditorVisible = true;
-
-        updateDisabledEditorText();
-
-        menus.update();
     }
 
     // The browser menu may want to suppress things in editor layout
