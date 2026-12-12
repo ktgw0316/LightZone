@@ -18,6 +18,7 @@ Building the LightZone source requires (at least) following packages:
 - __make__
 - JDK 25 or later
 - __pkg-config__
+- Rust 1.89 or later; install the stable toolchain with [rustup](https://rustup.rs/)
 
 ### Debian (>= 11) and Ubuntu (>= 20.04)
 
@@ -67,6 +68,17 @@ export JAVA_HOME=/usr/lib64/jvm/java
 ```
 
 ## Build
+
+Verify that Rust and Cargo are available, and initialize the Rawler source
+submodule if it was not checked out with the repository:
+
+```shell
+rustc --version
+cargo --version
+git submodule update --init --recursive
+```
+
+The Rawler native bridge is built by Cargo as part of the Gradle build.
 
 To start the build:
 

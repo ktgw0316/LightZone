@@ -22,6 +22,7 @@ KEYWORDS="~x86 ~amd64"
 DEPEND="virtual/jdk
 	dev-util/pkgconfig
 	dev-vcs/git
+	dev-lang/rust
 	media-libs/lensfun
 	media-libs/lcms
 	media-libs/libjpeg-turbo

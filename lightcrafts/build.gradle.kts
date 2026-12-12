@@ -83,7 +83,12 @@ tasks {
             }
         }
     }
+    register<Exec>("buildRawlerNative") {
+        workingDir = file("coprocesses/rawler-ffi")
+        commandLine("cargo", "build", "--release")
+    }
     jni {
+        dependsOn("buildRawlerNative")
         doLast {
             copy {
                 from("products/")
@@ -91,6 +96,13 @@ tasks {
                 include("*.dylib")
                 include("*.jnilib")
                 include("*.so")
+                into(nativeLibPath)
+            }
+            copy {
+                from("coprocesses/rawler-ffi/target/release")
+                include("lzrawler.dll")
+                include("liblzrawler.dylib")
+                include("liblzrawler.so")
                 into(nativeLibPath)
             }
         }
@@ -105,7 +117,7 @@ tasks {
         }
     }
     build {
-        dependsOn("coprocesses")
+        dependsOn("coprocesses", "jni")
     }
     test {
         dependsOn("jni")

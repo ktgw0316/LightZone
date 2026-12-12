@@ -6,6 +6,7 @@ package com.lightcrafts.image.types;
 import com.lightcrafts.image.ImageInfo;
 import com.lightcrafts.image.libs.LibRaw;
 import com.lightcrafts.utils.raw.DCRaw;
+import com.lightcrafts.utils.raw.DnglabRawDecoder;
 import com.lightcrafts.utils.raw.RawDecoder;
 
 /**
@@ -31,6 +32,11 @@ public class RawImageInfo extends AuxiliaryImageInfo {
             final var dcRaw = DCRaw.getInstanceFor(absolutePath);
             if (dcRaw.decodable()) {
                 decoder = dcRaw;
+                return;
+            }
+            final var rawler = new DnglabRawDecoder(absolutePath);
+            if (rawler.decodable()) {
+                decoder = rawler;
                 return;
             }
         }
