@@ -15,6 +15,12 @@ application {
     mainClass.set("com.lightcrafts.platform.windows.WindowsLauncher")
 }
 tasks {
+    named<JavaExec>("run") {
+        dependsOn(":lightcrafts:jni")
+        jvmArgs(
+            "-Djava.library.path=${project(":lightcrafts").layout.buildDirectory.dir("resources/main/native").get().asFile.absolutePath}${File.pathSeparator}${file("products").absolutePath}"
+        )
+    }
     build {
         dependsOn(":lightcrafts:build")
     }
