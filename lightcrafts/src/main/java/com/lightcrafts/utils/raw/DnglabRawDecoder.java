@@ -1,98 +1,94 @@
 package com.lightcrafts.utils.raw;
 
-import com.github.openjson.JSONArray;
-import com.github.openjson.JSONObject;
 import com.lightcrafts.image.BadImageFileException;
 import com.lightcrafts.image.UnknownImageTypeException;
 import com.lightcrafts.image.metadata.MetadataUtil;
-import com.lightcrafts.jai.JAIContext;
+import org.lightzone.rawler.imageio.RawImage;
+import org.lightzone.rawler.imageio.RawlerImageMetadata;
+import org.lightzone.rawler.imageio.RawlerImageReader;
+import org.lightzone.rawler.imageio.RawlerImageReaderSpi;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.awt.Transparency;
-import java.awt.image.ColorModel;
-import java.awt.color.ColorSpace;
-import java.awt.image.BufferedImage;
-import java.awt.image.ComponentColorModel;
-import java.awt.image.DataBuffer;
-import java.awt.image.DataBufferByte;
-import java.awt.image.DataBufferUShort;
-import java.awt.image.Raster;
+import javax.imageio.ImageIO;
+import javax.imageio.stream.ImageInputStream;
 import java.awt.image.RenderedImage;
-import java.awt.image.WritableRaster;
 import java.io.File;
-import java.lang.foreign.MemorySegment;
+import java.io.IOException;
 import java.lang.ref.Cleaner;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicBoolean;
 
-public final class DnglabRawDecoder extends RawDecoder {
+public final class DnglabRawDecoder extends RawDecoder implements AutoCloseable {
 
     private static final Logger logger = LoggerFactory.getLogger(DnglabRawDecoder.class);
     private static final Cleaner cleaner = Cleaner.create();
-    private static final int PREVIEW = 0;
-    private static final int THUMBNAIL = 1;
 
     private final String filePath;
+    private final RawlerImageReader reader;
+    private final RawlerImageMetadata metadata;
     private final Cleanup cleanup;
     private final Cleaner.Cleanable cleanable;
-    private final MemorySegment handle;
-    private volatile JSONObject info;
 
     public DnglabRawDecoder(String filePath) {
         this.filePath = filePath;
-        handle = RawlerNative.open(filePath);
-        cleanup = new Cleanup(handle.address());
-        cleanable = cleaner.register(this, cleanup);
-        if (handle.address() != 0) {
-            try {
-                info = parseInfo();
-            } catch (RuntimeException e) {
-                logger.warn("Could not read Rawler metadata for {}", filePath, e);
-                cleanable.clean();
-                info = new JSONObject();
+
+        RawlerImageReader openedReader = null;
+        ImageInputStream openedStream = null;
+        RawlerImageMetadata openedMetadata = null;
+        try {
+            openedStream = ImageIO.createImageInputStream(new File(filePath));
+            if (openedStream == null) {
+                throw new IOException("Could not create an ImageInputStream");
             }
-        } else {
-            logger.debug("Rawler could not open {}: {}", filePath, RawlerNative.available()
-                    ? RawlerNative.lastError()
-                    : "native library unavailable");
-            info = new JSONObject();
+            openedReader = (RawlerImageReader) new RawlerImageReaderSpi().createReaderInstance();
+            openedReader.setInput(openedStream);
+            openedMetadata = openedReader.getRawMetadata();
+        } catch (IOException | RuntimeException e) {
+            logger.debug("Rawler ImageIO could not open {}", filePath, e);
+            close(openedReader, openedStream);
+            openedReader = null;
+            openedStream = null;
         }
+
+        reader = openedReader;
+        metadata = openedMetadata;
+        cleanup = new Cleanup(reader, openedStream);
+        cleanable = cleaner.register(this, cleanup);
     }
 
     @Override
     public boolean decodable() {
-        return handle.address() != 0 && cleanup.handle.get() != 0;
+        return reader != null && !cleanup.closed.get()
+                && (metadata.getChannels() != 1
+                || metadata.getCfaWidth() == 2 && metadata.getCfaHeight() == 2);
+    }
+
+    @Override
+    public void close() {
+        cleanable.clean();
     }
 
     @Override
     public float[] getCameraMultipliers() {
-        return floatArray(info().optJSONArray("cameraMultipliers"), 4);
+        return metadata == null ? new float[4] : metadata.getCameraMultipliers();
     }
 
     @Override
     public float[][] getCameraRGB() {
-        final JSONArray matrix = info().optJSONArray("cameraRGB");
-        if (matrix == null || matrix.length() != 3) {
-            return null;
-        }
-        final float[][] result = new float[3][3];
-        for (int row = 0; row < 3; row++) {
-            result[row] = floatArray(matrix.optJSONArray(row), 3);
-        }
-        return result;
+        return metadata == null ? null : metadata.getCameraRgb();
     }
 
     @Override
     public float[] getDaylightMultipliers() {
-        return floatArray(info().optJSONArray("daylightMultipliers"), 4);
+        return metadata == null ? new float[4] : metadata.getDaylightMultipliers();
     }
 
     @Override
     public int getFilters() {
-        return info().optInt("filters", -1);
+        return metadata == null ? -1 : metadata.getFilters();
     }
 
     @Override
@@ -100,32 +96,12 @@ public final class DnglabRawDecoder extends RawDecoder {
             throws BadImageFileException, UnknownImageTypeException {
         ensureDecodable();
         try {
-            final JSONObject beforeDecode = info();
-            final long capacity = Math.multiplyExact(
-                    Math.multiplyExact((long) beforeDecode.getInt("rawWidth"),
-                            beforeDecode.getInt("rawHeight")),
-                    3L);
-            final short[] pixels = RawlerNative.copyPixels(handle, capacity);
-            info = parseInfo();
-            final int width = getImageWidth();
-            final int height = getImageHeight();
-            final int channels = info().getInt("channels");
-            final int expected = Math.multiplyExact(Math.multiplyExact(width, height), channels);
-            if (pixels.length != expected) {
-                throw new IllegalStateException(
-                        "Rawler returned " + pixels.length + " samples for a " + width + "x" + height
-                                + " image with " + channels + " channels");
+            if (metadata.getChannels() == 1) {
+                final RawImage bayer = reader.readRaw(0);
+                return bayer.getImage();
             }
-            final ColorModel colorModel = channels == 1
-                    ? new ComponentColorModel(ColorSpace.getInstance(ColorSpace.CS_GRAY),
-                            false, false, Transparency.OPAQUE, DataBuffer.TYPE_USHORT)
-                    : JAIContext.colorModel_linear16;
-            final DataBuffer buffer = new DataBufferUShort(pixels, expected);
-            final WritableRaster raster = Raster.createInterleavedRaster(
-                    buffer, width, height, channels * width, channels,
-                    channels == 1 ? new int[]{0} : new int[]{0, 1, 2}, null);
-            return new BufferedImage(colorModel, raster, false, null);
-        } catch (RuntimeException e) {
+            return reader.read(0);
+        } catch (IOException | RuntimeException e) {
             throw badImage(e);
         }
     }
@@ -133,53 +109,66 @@ public final class DnglabRawDecoder extends RawDecoder {
     @Override
     public synchronized RenderedImage getPreview()
             throws BadImageFileException, UnknownImageTypeException {
-        return getEmbeddedImage(PREVIEW);
+        ensureDecodable();
+        try {
+            return reader.readPreview(0);
+        } catch (IOException | RuntimeException e) {
+            throw badImage(e);
+        }
     }
 
     @Override
     public synchronized RenderedImage getThumbnail()
             throws UnknownImageTypeException, BadImageFileException {
-        return getEmbeddedImage(THUMBNAIL);
+        ensureDecodable();
+        try {
+            if (reader.getNumThumbnails(0) > 0) {
+                return reader.readThumbnail(0, 0);
+            }
+            return reader.readPreview(0);
+        } catch (IOException | RuntimeException e) {
+            throw badImage(e);
+        }
     }
 
     @Override
     public int getImageWidth() {
-        return info().optInt("width", 0);
+        return metadata == null ? 0 : metadata.getWidth();
     }
 
     @Override
     public int getImageHeight() {
-        return info().optInt("height", 0);
+        return metadata == null ? 0 : metadata.getHeight();
     }
 
     @Override
     public int getRawWidth() {
-        return info().optInt("rawWidth", 0);
+        return metadata == null ? 0 : metadata.getRawWidth();
     }
 
     @Override
     public int getRawHeight() {
-        return info().optInt("rawHeight", 0);
+        return metadata == null ? 0 : metadata.getRawHeight();
     }
 
     @Override
     public int getThumbWidth() {
-        return info().optInt("thumbnailWidth", 0);
+        return metadata == null ? 0 : metadata.getThumbnailWidth();
     }
 
     @Override
     public int getThumbHeight() {
-        return info().optInt("thumbnailHeight", 0);
+        return metadata == null ? 0 : metadata.getThumbnailHeight();
     }
 
     @Override
     public String getMake() {
-        return info().optString("make", null);
+        return metadata == null ? null : metadata.getMake();
     }
 
     @Override
     public String getModel() {
-        return info().optString("model", null);
+        return metadata == null ? null : metadata.getModel();
     }
 
     @Override
@@ -195,99 +184,79 @@ public final class DnglabRawDecoder extends RawDecoder {
 
     @Override
     public LocalDateTime getCaptureDateTime() {
-        final long timestamp = info().optLong("timestamp", 0);
+        final long timestamp = metadata == null ? 0 : metadata.getCaptureTimeMillis();
         return timestamp == 0 ? null
                 : LocalDateTime.ofInstant(Instant.ofEpochMilli(timestamp), ZoneOffset.UTC);
     }
 
     @Override
     public float getAperture() {
-        return (float) info().optDouble("aperture", 0);
+        return metadata == null ? 0 : metadata.getAperture();
     }
 
     @Override
     public float getFocalLength() {
-        return (float) info().optDouble("focalLength", 0);
+        return metadata == null ? 0 : metadata.getFocalLength();
     }
 
     @Override
     public int getISO() {
-        return info().optInt("iso", 0);
+        return metadata == null ? 0 : metadata.getIso();
     }
 
     @Override
     public float getShutterSpeed() {
-        return (float) info().optDouble("shutter", 0);
+        return metadata == null ? 0 : metadata.getShutterSpeed();
     }
 
     @Override
     public int rawColors() {
-        return info().optInt("rawColors", 0);
-    }
-
-    private RenderedImage getEmbeddedImage(int mode)
-            throws BadImageFileException, UnknownImageTypeException {
-        ensureDecodable();
-        try {
-            final RawlerNative.NativeImage image = RawlerNative.image(handle, mode);
-            if (image.channels() != 3
-                    || image.pixels().length != Math.multiplyExact(
-                            Math.multiplyExact(image.width(), image.height()), image.channels())) {
-                throw new UnknownImageTypeException("Unexpected Rawler preview format");
-            }
-            final var colorModel = new ComponentColorModel(
-                    JAIContext.sRGBColorSpace, false, false, Transparency.OPAQUE, DataBuffer.TYPE_BYTE);
-            final var dataBuffer = new DataBufferByte(image.pixels(), image.pixels().length);
-            final var raster = Raster.createInterleavedRaster(
-                    dataBuffer, image.width(), image.height(), 3 * image.width(), 3,
-                    new int[]{0, 1, 2}, null);
-            return new BufferedImage(colorModel, raster, false, null);
-        } catch (RuntimeException e) {
-            throw badImage(e);
-        }
-    }
-
-    private JSONObject parseInfo() {
-        return new JSONObject(RawlerNative.describe(handle));
-    }
-
-    private JSONObject info() {
-        return info == null ? new JSONObject() : info;
+        return metadata == null ? 0 : metadata.getRawColors();
     }
 
     private void ensureDecodable() throws BadImageFileException {
         if (!decodable()) {
             throw badImage(new IllegalStateException(
-                    cleanup.handle.get() == 0 ? "Rawler decoder is closed" : "Rawler cannot decode this file"));
+                    cleanup.closed.get() ? "Rawler ImageIO reader is closed"
+                            : "Rawler cannot decode this file"));
         }
     }
 
     private BadImageFileException badImage(Exception cause) {
-        return new BadImageFileException(new File(filePath), "Rawler: " + cause.getMessage());
+        return new BadImageFileException(new File(filePath), "Rawler ImageIO: " + cause.getMessage());
     }
 
-    private static float[] floatArray(JSONArray values, int length) {
-        final float[] result = new float[length];
-        if (values != null) {
-            for (int i = 0; i < Math.min(values.length(), length); i++) {
-                result[i] = (float) values.optDouble(i, 0);
+    private static void close(RawlerImageReader reader, ImageInputStream stream) {
+        if (reader != null) {
+            try {
+                reader.dispose();
+            } catch (RuntimeException e) {
+                logger.warn("Could not dispose Rawler ImageIO reader", e);
             }
         }
-        return result;
+        if (stream != null) {
+            try {
+                stream.close();
+            } catch (IOException e) {
+                logger.warn("Could not close RAW ImageInputStream", e);
+            }
+        }
     }
 
     private static final class Cleanup implements Runnable {
-        private final AtomicLong handle;
+        private final RawlerImageReader reader;
+        private final ImageInputStream stream;
+        private final AtomicBoolean closed = new AtomicBoolean();
 
-        Cleanup(long handle) {
-            this.handle = new AtomicLong(handle);
+        private Cleanup(RawlerImageReader reader, ImageInputStream stream) {
+            this.reader = reader;
+            this.stream = stream;
         }
 
         @Override
         public void run() {
-            final long address = handle.getAndSet(0);
-            if (address != 0) {
-                RawlerNative.close(MemorySegment.ofAddress(address));
+            if (closed.compareAndSet(false, true)) {
+                close(reader, stream);
             }
         }
     }

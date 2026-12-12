@@ -28,6 +28,7 @@ dependencies {
     implementation("com.github.jiconfont:jiconfont-font_awesome:4.7.0.0")
     implementation("com.github.jiconfont:jiconfont-google_material_design_icons:2.2.0.2")
     implementation("com.github.openjson:openjson:1.0.13")
+    implementation(project(":rawler-imageio"))
     implementation("org.eclipse.imagen:affine:0.9.2")
     implementation("org.eclipse.imagen:bandcombine:0.9.2")
     implementation("org.eclipse.imagen:bandmerge:0.9.2")
@@ -122,13 +123,6 @@ tasks {
                 include("*.dylib")
                 include("*.jnilib")
                 include("*.so")
-                into(nativeLibPath)
-            }
-            copy {
-                from("coprocesses/rawler-ffi/target/release")
-                include("lzrawler.dll")
-                include("liblzrawler.dylib")
-                include("liblzrawler.so")
                 into(nativeLibPath)
             }
         }

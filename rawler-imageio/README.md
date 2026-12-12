@@ -28,9 +28,12 @@ to the input RAW file. The Bayer PNG preserves the single-band 16-bit samples.
 The reader is registered with ImageIO automatically. `ImageIO.read()` returns
 the Rawler-developed RGB image. Applications that need sensor data before
 demosaicing can obtain a `RawlerImageReader` from ImageIO and call
-`readBayer(0)`. The returned `RawBayerImage` contains a single-band unsigned
+`readRaw(0)`. The returned `RawImage` contains a single-band unsigned
 16-bit image, the CFA pattern and dimensions, sample bit depth, black/white
-levels, and the active sensor area when Rawler provides it.
+levels, and the active sensor area when Rawler provides it. `getRawMetadata()`
+provides camera information and dimensions, and the reader exposes embedded
+preview and thumbnail images through `readPreview()` and ImageIO's thumbnail
+methods.
 
 ```java
 try (ImageInputStream input = ImageIO.createImageInputStream(rawFile)) {
@@ -39,7 +42,7 @@ try (ImageInputStream input = ImageIO.createImageInputStream(rawFile)) {
     try {
         reader.setInput(input);
         BufferedImage developed = reader.read(0);
-        RawBayerImage sensor = reader.readBayer(0);
+        RawBayerImage sensor = reader.readRaw(0);
     } finally {
         reader.dispose();
     }

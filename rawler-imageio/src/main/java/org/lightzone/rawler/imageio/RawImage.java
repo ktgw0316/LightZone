@@ -6,7 +6,7 @@ import java.awt.image.BufferedImage;
 /**
  * Undemosaiced sensor samples and the metadata needed to interpret their CFA.
  */
-public final class RawBayerImage {
+public final class RawImage {
     private final BufferedImage image;
     private final String cfaPattern;
     private final int bitsPerSample;
@@ -18,7 +18,7 @@ public final class RawBayerImage {
     private final int[] whiteLevels;
     private final Rectangle activeArea;
 
-    RawBayerImage(
+    RawImage(
             BufferedImage image,
             String cfaPattern,
             int bitsPerSample,

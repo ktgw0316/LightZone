@@ -114,9 +114,17 @@ final class RawlerNative {
     }
 
     static RgbImage render(MemorySegment handle) throws IOException {
+        return image(handle, 2, "developed");
+    }
+
+    static RgbImage embeddedImage(MemorySegment handle, int mode) throws IOException {
+        return image(handle, mode, mode == 0 ? "preview" : "thumbnail");
+    }
+
+    private static RgbImage image(MemorySegment handle, int mode, String description) throws IOException {
         try (Arena arena = Arena.ofConfined()) {
             final MemorySegment out = arena.allocate(IMAGE_LAYOUT);
-            final int status = (int) IMAGE.invokeExact(handle, 2, out);
+            final int status = (int) IMAGE.invokeExact(handle, mode, out);
             if (status != 0) {
                 throw new IOException(lastError());
             }
@@ -128,7 +136,7 @@ final class RawlerNative {
                 final int channels = out.get(ValueLayout.JAVA_INT, IMAGE_CHANNELS);
                 if (data.address() == 0 || len <= 0 || len > Integer.MAX_VALUE
                         || channels != 3 || len != (long) width * height * channels) {
-                    throw new IOException("Rawler returned an invalid developed image");
+                    throw new IOException("Rawler returned an invalid " + description + " image");
                 }
                 final byte[] pixels = new byte[(int) len];
                 MemorySegment.ofArray(pixels).copyFrom(
@@ -140,8 +148,19 @@ final class RawlerNative {
         } catch (IOException e) {
             throw e;
         } catch (Throwable e) {
-            throw new IOException("Could not develop RAW image", e);
+            throw new IOException("Could not read RAW " + description + " image", e);
         }
+    }
+
+    static java.awt.image.BufferedImage toBufferedImage(RgbImage image) {
+        final var colorModel = new java.awt.image.ComponentColorModel(
+                java.awt.color.ColorSpace.getInstance(java.awt.color.ColorSpace.CS_sRGB),
+                false, false, java.awt.Transparency.OPAQUE, java.awt.image.DataBuffer.TYPE_BYTE);
+        final var dataBuffer = new java.awt.image.DataBufferByte(image.pixels(), image.pixels().length);
+        final var raster = java.awt.image.Raster.createInterleavedRaster(
+                dataBuffer, image.width(), image.height(), 3 * image.width(), 3,
+                new int[]{0, 1, 2}, null);
+        return new java.awt.image.BufferedImage(colorModel, raster, false, null);
     }
 
     static BayerSamples bayer(MemorySegment handle) throws IOException {
@@ -245,7 +264,7 @@ final class RawlerNative {
         return result;
     }
 
-    static RawBayerImage bayerImage(MemorySegment handle, JSONObject metadata) throws IOException {
+    static RawImage bayerImage(MemorySegment handle, JSONObject metadata) throws IOException {
         final BayerSamples raw = bayer(handle);
         final int expectedBits = metadata.optInt("bitsPerSample", raw.bitsPerSample());
         if (raw.bitsPerSample() != expectedBits) {
@@ -268,7 +287,7 @@ final class RawlerNative {
                 ? null
                 : new java.awt.Rectangle(active.optInt(0), active.optInt(1),
                         active.optInt(2), active.optInt(3));
-        return new RawBayerImage(
+        return new RawImage(
                 image,
                 metadata.optString("cfaPattern", ""),
                 raw.bitsPerSample(),

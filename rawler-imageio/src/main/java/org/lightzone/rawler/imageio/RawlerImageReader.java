@@ -51,6 +51,39 @@ public final class RawlerImageReader extends ImageReader {
     }
 
     @Override
+    public int getNumThumbnails(int imageIndex) throws IOException {
+        checkImageIndex(imageIndex);
+        final RawlerImageMetadata rawMetadata = getRawMetadata();
+        return rawMetadata.getThumbnailWidth() > 0 && rawMetadata.getThumbnailHeight() > 0 ? 1 : 0;
+    }
+
+    @Override
+    public int getThumbnailWidth(int imageIndex, int thumbnailIndex) throws IOException {
+        checkThumbnailIndex(imageIndex, thumbnailIndex);
+        return getRawMetadata().getThumbnailWidth();
+    }
+
+    @Override
+    public int getThumbnailHeight(int imageIndex, int thumbnailIndex) throws IOException {
+        checkThumbnailIndex(imageIndex, thumbnailIndex);
+        return getRawMetadata().getThumbnailHeight();
+    }
+
+    @Override
+    public BufferedImage readThumbnail(int imageIndex, int thumbnailIndex) throws IOException {
+        checkThumbnailIndex(imageIndex, thumbnailIndex);
+        return RawlerNative.toBufferedImage(RawlerNative.embeddedImage(open(), 1));
+    }
+
+    /**
+     * Reads Rawler's embedded preview, or its reduced-quality render fallback.
+     */
+    public BufferedImage readPreview(int imageIndex) throws IOException {
+        checkImageIndex(imageIndex);
+        return RawlerNative.toBufferedImage(RawlerNative.embeddedImage(open(), 0));
+    }
+
+    @Override
     public int getWidth(int imageIndex) throws IOException {
         checkImageIndex(imageIndex);
         return getRenderedImage().width();
@@ -127,13 +160,20 @@ public final class RawlerImageReader extends ImageReader {
     /**
      * Reads the sensor's undemosaiced single-band Bayer samples.
      */
-    public RawBayerImage readBayer(int imageIndex) throws IOException {
+    public RawImage readRaw(int imageIndex) throws IOException {
         checkImageIndex(imageIndex);
         final JSONObject description = getMetadata();
         if (description.optInt("cfaWidth") != 2 || description.optInt("cfaHeight") != 2) {
             throw new IIOException("The RAW image does not use a 2x2 Bayer CFA");
         }
         return RawlerNative.bayerImage(open(), description);
+    }
+
+    /**
+     * Returns Rawler's camera and sensor metadata for this image.
+     */
+    public RawlerImageMetadata getRawMetadata() throws IOException {
+        return RawlerImageMetadata.from(getMetadata());
     }
 
     @Override
@@ -149,6 +189,13 @@ public final class RawlerImageReader extends ImageReader {
         }
         if (stream == null) {
             throw new IllegalStateException("No ImageInputStream has been set");
+        }
+    }
+
+    private void checkThumbnailIndex(int imageIndex, int thumbnailIndex) throws IOException {
+        checkImageIndex(imageIndex);
+        if (thumbnailIndex != 0 || getNumThumbnails(imageIndex) == 0) {
+            throw new IndexOutOfBoundsException("RAW image has no thumbnail at index " + thumbnailIndex);
         }
     }
 

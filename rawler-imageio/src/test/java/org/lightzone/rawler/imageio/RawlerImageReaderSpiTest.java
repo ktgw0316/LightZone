@@ -85,7 +85,7 @@ class RawlerImageReaderSpiTest {
                 writeImage(developed, rawFile.resolveSibling(
                         outputBaseName(rawFile) + "_developed.png"));
 
-                final RawBayerImage bayer = reader.readBayer(0);
+                final RawImage bayer = reader.readRaw(0);
                 assertTrue(bayer.getImage().getWidth() > 0);
                 assertTrue(bayer.getImage().getHeight() > 0);
                 assertEquals(2, bayer.getCfaWidth());
