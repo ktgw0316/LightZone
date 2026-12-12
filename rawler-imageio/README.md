@@ -13,6 +13,18 @@ git submodule update --init --recursive
 ./gradlew :rawler-imageio:build
 ```
 
+The Canon EOS R6 Mark III integration test reads `/tmp/Canon_EOS_R6_Mark_III.CR3`
+when that file is present; it is skipped when the fixture is unavailable. Run it
+by itself, or supply another RAW fixture path:
+
+```shell
+./gradlew :rawler-imageio:test --tests org.lightzone.rawler.imageio.RawlerImageReaderSpiTest.readsCanonEosR6MarkIiiCr3WhenFixtureIsAvailable
+./gradlew :rawler-imageio:test --tests org.lightzone.rawler.imageio.RawlerImageReaderSpiTest.readsCanonEosR6MarkIiiCr3WhenFixtureIsAvailable -Drawler.test.raw=/path/to/image.CR3
+```
+
+The test writes `<input-name>_developed.png` and `<input-name>_bayer.png` next
+to the input RAW file. The Bayer PNG preserves the single-band 16-bit samples.
+
 The reader is registered with ImageIO automatically. `ImageIO.read()` returns
 the Rawler-developed RGB image. Applications that need sensor data before
 demosaicing can obtain a `RawlerImageReader` from ImageIO and call

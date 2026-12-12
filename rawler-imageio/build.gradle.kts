@@ -45,4 +45,8 @@ tasks.processResources {
 tasks.test {
     useJUnitPlatform()
     jvmArgs("--enable-native-access=ALL-UNNAMED")
+    systemProperty(
+        "rawler.test.raw",
+        System.getProperty("rawler.test.raw", "/tmp/Canon_EOS_R6_Mark_III.CR3")
+    )
 }

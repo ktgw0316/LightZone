@@ -3,12 +3,17 @@ package org.lightzone.rawler.imageio;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
 import javax.imageio.spi.IIORegistry;
 import javax.imageio.spi.ImageReaderSpi;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Iterator;
 
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -46,5 +51,68 @@ class RawlerImageReaderSpiTest {
     void createsTheRawlerReader() throws Exception {
         final ImageReaderSpi spi = new RawlerImageReaderSpi();
         assertInstanceOf(RawlerImageReader.class, spi.createReaderInstance());
+    }
+
+    @Test
+    void readsCanonEosR6MarkIiiCr3WhenFixtureIsAvailable() throws Exception {
+        final Path rawFile = Path.of(System.getProperty(
+                "rawler.test.raw", "/tmp/Canon_EOS_R6_Mark_III.CR3"));
+        assumeTrue(Files.isRegularFile(rawFile),
+                "RAW integration fixture is not available: " + rawFile);
+
+        ImageIO.scanForPlugins();
+        try (var input = ImageIO.createImageInputStream(rawFile.toFile())) {
+            assertTrue(input != null, "Could not open RAW integration fixture");
+            final Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+            RawlerImageReader reader = null;
+            while (readers.hasNext()) {
+                final ImageReader candidate = readers.next();
+                if (candidate instanceof RawlerImageReader rawlerReader) {
+                    reader = rawlerReader;
+                    break;
+                }
+                candidate.dispose();
+            }
+            assertTrue(reader != null, "ImageIO did not select the Rawler reader for the CR3");
+            try {
+                reader.setInput(input);
+                final var developed = reader.read(0);
+                assertTrue(developed.getWidth() > 0);
+                assertTrue(developed.getHeight() > 0);
+                assertEquals(reader.getWidth(0), developed.getWidth());
+                assertEquals(reader.getHeight(0), developed.getHeight());
+                assertEquals(3, developed.getColorModel().getNumColorComponents());
+                writeImage(developed, rawFile.resolveSibling(
+                        outputBaseName(rawFile) + "_developed.png"));
+
+                final RawBayerImage bayer = reader.readBayer(0);
+                assertTrue(bayer.getImage().getWidth() > 0);
+                assertTrue(bayer.getImage().getHeight() > 0);
+                assertEquals(2, bayer.getCfaWidth());
+                assertEquals(2, bayer.getCfaHeight());
+                assertTrue(bayer.getBitsPerSample() > 0);
+                assertTrue(bayer.getBitsPerSample() <= Short.SIZE);
+                assertFalse(bayer.getCfaPattern().isBlank());
+                assertEquals(java.awt.image.DataBuffer.TYPE_USHORT,
+                        bayer.getImage().getRaster().getDataBuffer().getDataType());
+                writeImage(bayer.getImage(), rawFile.resolveSibling(
+                        outputBaseName(rawFile) + "_bayer.png"));
+            } finally {
+                reader.dispose();
+            }
+        }
+    }
+
+    private static void writeImage(java.awt.image.RenderedImage image, Path output)
+            throws IOException {
+        if (!ImageIO.write(image, "PNG", output.toFile())) {
+            throw new IOException("No PNG ImageIO writer available for " + output);
+        }
+    }
+
+    private static String outputBaseName(Path rawFile) {
+        final String filename = rawFile.getFileName().toString();
+        final int extension = filename.lastIndexOf('.');
+        return extension > 0 ? filename.substring(0, extension) : filename;
     }
 }
