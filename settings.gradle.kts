@@ -20,4 +20,4 @@ val osName = when {
 }
 
 rootProject.name = "lightzone"
-include("lightcrafts", osName)
+include("lightcrafts", osName, "rawler-imageio")

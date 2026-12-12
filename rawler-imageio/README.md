@@ -1,0 +1,46 @@
+# Rawler ImageIO
+
+This Gradle subproject provides an ImageIO reader backed by the Rawler crate in
+the `lightcrafts/coprocesses/dnglab` submodule. It builds and bundles the
+platform-native `lzrawler` library and calls it through Java's Foreign Function
+& Memory API; it does not launch the `dnglab` executable.
+
+The module requires Java 25 and Rust 1.89 or newer. Initialize the submodules
+and build the library with:
+
+```shell
+git submodule update --init --recursive
+./gradlew :rawler-imageio:build
+```
+
+The reader is registered with ImageIO automatically. `ImageIO.read()` returns
+the Rawler-developed RGB image. Applications that need sensor data before
+demosaicing can obtain a `RawlerImageReader` from ImageIO and call
+`readBayer(0)`. The returned `RawBayerImage` contains a single-band unsigned
+16-bit image, the CFA pattern and dimensions, sample bit depth, black/white
+levels, and the active sensor area when Rawler provides it.
+
+```java
+try (ImageInputStream input = ImageIO.createImageInputStream(rawFile)) {
+    final Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+    final RawlerImageReader reader = (RawlerImageReader) readers.next();
+    try {
+        reader.setInput(input);
+        BufferedImage developed = reader.read(0);
+        RawBayerImage sensor = reader.readBayer(0);
+    } finally {
+        reader.dispose();
+    }
+}
+```
+
+The native Rawler API currently consumes a path, so ImageInputStream data is
+copied to a temporary file while the reader is open. The reader owns and
+removes that temporary file on reset or disposal; the caller retains ownership
+of the ImageInputStream. The JVM must permit FFM native access, for example
+with `--enable-native-access=ALL-UNNAMED` when using the class path.
+The jar contains the native library for the platform on which that jar was
+built; produce a separate jar on each target OS/architecture.
+
+The existing LightZone RAW decoder selection is intentionally not changed by
+this module.

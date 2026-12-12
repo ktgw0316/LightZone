@@ -17,6 +17,7 @@ use std::{
 
 const IMAGE_PREVIEW: c_int = 0;
 const IMAGE_THUMBNAIL: c_int = 1;
+const IMAGE_DEVELOPED: c_int = 2;
 
 pub struct RawSession {
     source: RawSource,
@@ -32,6 +33,15 @@ pub struct RawSession {
     channels: usize,
     filters: i32,
     raw_colors: usize,
+    cfa_pattern: String,
+    cfa_width: usize,
+    cfa_height: usize,
+    bits_per_sample: usize,
+    black_level_pattern: Vec<f32>,
+    black_level_width: usize,
+    black_level_height: usize,
+    white_levels: Vec<u32>,
+    active_area: Option<[usize; 4]>,
     iso: u32,
     shutter: f32,
     aperture: f32,
@@ -50,6 +60,16 @@ pub struct OwnedImage {
     width: u32,
     height: u32,
     channels: u32,
+}
+
+#[repr(C)]
+#[derive(Default)]
+pub struct OwnedBayer {
+    data: *mut u16,
+    len: usize,
+    width: u32,
+    height: u32,
+    bits_per_sample: u32,
 }
 
 thread_local! {
@@ -95,6 +115,15 @@ fn make_description(session: &RawSession) -> CString {
         "channels": session.channels,
         "filters": session.filters,
         "rawColors": session.raw_colors,
+        "cfaPattern": session.cfa_pattern,
+        "cfaWidth": session.cfa_width,
+        "cfaHeight": session.cfa_height,
+        "bitsPerSample": session.bits_per_sample,
+        "blackLevelPattern": session.black_level_pattern,
+        "blackLevelWidth": session.black_level_width,
+        "blackLevelHeight": session.black_level_height,
+        "whiteLevels": session.white_levels,
+        "activeArea": session.active_area,
         "iso": session.iso,
         "shutter": session.shutter,
         "aperture": session.aperture,
@@ -169,6 +198,22 @@ fn open_session(path: &CStr) -> Result<RawSession, String> {
         channels: if filters == -1 { 3 } else { 1 },
         filters,
         raw_colors: 3,
+        cfa_pattern: dummy.camera.cfa.name.clone(),
+        cfa_width: dummy.camera.cfa.width,
+        cfa_height: dummy.camera.cfa.height,
+        bits_per_sample: dummy.bps,
+        black_level_pattern: dummy
+            .blacklevel
+            .levels
+            .iter()
+            .map(|level| level.as_f32())
+            .collect(),
+        black_level_width: dummy.blacklevel.width,
+        black_level_height: dummy.blacklevel.height,
+        white_levels: dummy.whitelevel.0.clone(),
+        active_area: dummy
+            .active_area
+            .map(|area| [area.p.x, area.p.y, area.d.w, area.d.h]),
         iso: exif
             .iso_speed
             .or(exif.iso_speed_ratings.map(u32::from))
@@ -249,7 +294,59 @@ fn raw_pixels(session: &mut RawSession) -> Result<Vec<u16>, String> {
     Ok(data)
 }
 
+fn bayer_pixels(session: &mut RawSession) -> Result<(usize, usize, usize, Vec<u16>), String> {
+    let raw = session
+        .decoder
+        .raw_image(&session.source, &session.params, false)
+        .map_err(|error| error.to_string())?;
+    if raw.cpp != 1 || raw.camera.cfa.width != 2 || raw.camera.cfa.height != 2 {
+        return Err("The RAW image does not contain a 2x2 Bayer mosaic".to_string());
+    }
+
+    let data = match raw.data {
+        RawImageData::Integer(data) => data,
+        RawImageData::Float(data) => data
+            .into_iter()
+            .map(|value| {
+                let value = if value.abs() <= 1.0 {
+                    value * 65535.0
+                } else {
+                    value
+                };
+                value.round().clamp(0.0, 65535.0) as u16
+            })
+            .collect(),
+    };
+    let expected = raw
+        .width
+        .checked_mul(raw.height)
+        .ok_or_else(|| "Decoded Bayer image is too large".to_string())?;
+    if data.len() != expected {
+        return Err(format!(
+            "Invalid Bayer buffer: expected {expected}, found {}",
+            data.len()
+        ));
+    }
+    if raw.bps > u16::BITS as usize {
+        return Err(format!(
+            "Bayer data with {} bits per sample cannot be represented as unsigned 16-bit samples",
+            raw.bps
+        ));
+    }
+    Ok((raw.width, raw.height, raw.bps, data))
+}
+
 fn extract_image(session: &RawSession, mode: c_int) -> Result<DynamicImage, String> {
+    if mode == IMAGE_DEVELOPED {
+        let raw = session
+            .decoder
+            .raw_image(&session.source, &session.params, false)
+            .map_err(|error| error.to_string())?;
+        return render(raw, &RenderOptions::default())
+            .map_err(|error| error.to_string())?
+            .to_dynamic_image()
+            .ok_or_else(|| "Could not render a developed image".to_string());
+    }
     let image = if mode == IMAGE_THUMBNAIL {
         session
             .decoder
@@ -374,6 +471,53 @@ pub extern "C" fn lightzone_rawler_copy_pixels(
             set_error("The RAW decoder panicked while decoding the image");
             -1
         }
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn lightzone_rawler_bayer(
+    handle: *mut RawSession,
+    output: *mut OwnedBayer,
+) -> c_int {
+    if handle.is_null() || output.is_null() {
+        set_error("RAW decoder handle or Bayer output is null");
+        return -1;
+    }
+    unsafe { ptr::write(output, OwnedBayer::default()) };
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let session = unsafe { &mut *handle };
+        let (width, height, bits_per_sample, samples) = bayer_pixels(session)?;
+        let width = u32::try_from(width).map_err(|_| "Bayer width exceeds ABI limits")?;
+        let height = u32::try_from(height).map_err(|_| "Bayer height exceeds ABI limits")?;
+        let bits_per_sample =
+            u32::try_from(bits_per_sample).map_err(|_| "Bayer bit depth exceeds ABI limits")?;
+        let data = samples.into_boxed_slice();
+        let output = unsafe { &mut *output };
+        output.len = data.len();
+        output.width = width;
+        output.height = height;
+        output.bits_per_sample = bits_per_sample;
+        output.data = Box::into_raw(data) as *mut u16;
+        Ok::<(), String>(())
+    }));
+    match result {
+        Ok(Ok(())) => 0,
+        Ok(Err(error)) => {
+            set_error(error);
+            -1
+        }
+        Err(_) => {
+            set_error("The RAW decoder panicked while decoding the Bayer image");
+            -1
+        }
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn lightzone_rawler_free_bayer(data: *mut u16, len: usize) {
+    if !data.is_null() {
+        let slice = ptr::slice_from_raw_parts_mut(data, len);
+        drop(unsafe { Box::from_raw(slice) });
     }
 }
 
