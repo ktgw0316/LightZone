@@ -59,6 +59,23 @@ val MAKE = with(os) {
     }
 }
 val nativeLibPath = layout.buildDirectory.dir("resources/main/native").get().asFile.absolutePath
+val rustupBinDir = File(System.getProperty("user.home"), ".cargo/bin")
+val cargoExecutableName = if (os.startsWith("windows")) "cargo.exe" else "cargo"
+val cargoExecutable = providers.environmentVariable("CARGO").orElse(
+    providers.provider {
+        val pathCargo = System.getenv("PATH")
+            .orEmpty()
+            .split(File.pathSeparator)
+            .asSequence()
+            .map { File(it, cargoExecutableName) }
+            .firstOrNull { it.isFile && it.canExecute() }
+        pathCargo?.absolutePath
+            ?: File(rustupBinDir, cargoExecutableName)
+                .takeIf { it.isFile && it.canExecute() }
+                ?.absolutePath
+            ?: cargoExecutableName
+    }
+)
 tasks {
     // Disable run task since this is a library project, not a standalone application
     named("run") {
@@ -85,7 +102,16 @@ tasks {
     }
     register<Exec>("buildRawlerNative") {
         workingDir = file("coprocesses/rawler-ffi")
-        commandLine("cargo", "build", "--release")
+        executable = cargoExecutable.get()
+        args("build", "--release")
+        if (rustupBinDir.isDirectory) {
+            environment(
+                "PATH",
+                listOf(System.getenv("PATH").orEmpty(), rustupBinDir.absolutePath)
+                    .filter(String::isNotEmpty)
+                    .joinToString(File.pathSeparator)
+            )
+        }
     }
     jni {
         dependsOn("buildRawlerNative")
