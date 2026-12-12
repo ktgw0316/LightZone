@@ -50,6 +50,24 @@ javac -version
 
 All commands should report Java 25 or later. If `java_home` cannot find Java, use the explicit `JAVA_HOME` value above rather than `/usr/libexec/java_home`.
 
+## Configure Rust
+
+Install the stable Rust toolchain using [rustup](https://rustup.rs/). Rawler
+requires Rust 1.89 or later; make sure `rustc` and `cargo` are available in
+your shell:
+
+```sh
+rustc --version
+cargo --version
+```
+
+If the repository was cloned without submodules, initialize the dnglab
+submodule required by the Rawler bridge:
+
+```sh
+git submodule update --init --recursive
+```
+
 ## Build
 
 Run the build from the repository root, where `gradlew` and `settings.gradle.kts` are located:

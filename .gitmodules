@@ -1,3 +1,6 @@
 [submodule "lightcrafts/dependencies"]
 	path = lightcrafts/dependencies
 	url = https://github.com/ktgw0316/lightzone-dependencies.git
+[submodule "lightcrafts/coprocesses/dnglab"]
+	path = lightcrafts/coprocesses/dnglab
+	url = https://github.com/dnglab/dnglab.git

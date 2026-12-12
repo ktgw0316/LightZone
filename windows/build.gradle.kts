@@ -39,6 +39,11 @@ tasks {
                 include("*.dll")
                 into(layout.buildDirectory.dir("jpackage/LightZone/app"))
             }
+            copy {
+                from("../lightcrafts/build/resources/main/native")
+                include("lzrawler.dll")
+                into(layout.buildDirectory.dir("jpackage/LightZone/app"))
+            }
         }
         doLast {
             val versionSuffix = "-${project.version}.msi"

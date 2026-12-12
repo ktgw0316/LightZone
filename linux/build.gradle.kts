@@ -34,6 +34,11 @@ tasks {
                 into(layout.buildDirectory.dir("jpackage/lightzone/lib/app"))
             }
             copy {
+                from("../lightcrafts/build/resources/main/native")
+                include("liblzrawler.so")
+                into(layout.buildDirectory.dir("jpackage/lightzone/lib/app"))
+            }
+            copy {
                 from("products/")
                 include("lightzone.desktop")
                 into(layout.buildDirectory.dir("jpackage/lightzone/share/applications"))

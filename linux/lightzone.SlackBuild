@@ -66,6 +66,13 @@ OUTPUT=${OUTPUT:-/tmp}
 
 set -e
 
+for tool in rustc cargo; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "ERROR: Rust 1.89 or later (rustc and cargo) is required to build LightZone." >&2
+    exit 1
+  fi
+done
+
 rm -rf ${PKG}
 mkdir -p ${TMP} ${PKG} ${OUTPUT}
 

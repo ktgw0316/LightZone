@@ -59,6 +59,7 @@ Java.runtime
 lightcrafts/coprocesses/*/Debug/
 lightcrafts/coprocesses/*/Release/
 lightcrafts/coprocesses/*/x64/
+lightcrafts/coprocesses/rawler-ffi/target/
 lightcrafts/extbuild/
 lightcrafts/jnisrc/**/*config\.h
 lightcrafts/jnisrc/**/arch-*

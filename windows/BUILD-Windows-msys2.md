@@ -31,6 +31,10 @@ Download and install (or unpack) following:
 
 - __Java Development Kit__ (JDK) version 21 from [Bellsoft](https://bell-sw.com/pages/downloads/).
 
+- __Rust__ 1.89 or later, installed with [rustup](https://rustup.rs/) using the
+  `x86_64-pc-windows-msvc` toolchain. Ensure `rustc` and `cargo` are on `PATH`
+  when running Gradle from the MSYS2 shell.
+
 - __Microsoft Windows SDK__
     Pick the right version based on your Windows version. Information and download links are
     available at
@@ -70,8 +74,13 @@ git reset --hard
 To start the build:
 
 ```shell
+rustc --version
+cargo --version
+git submodule update --init --recursive
 ./gradlew build
 ```
+
+The Rawler native bridge is built by Cargo as part of the Gradle build.
 
 To create the installer:
 
