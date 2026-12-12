@@ -41,7 +41,11 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter-engine")
     testImplementation("org.junit.jupiter:junit-jupiter-params")
 }
-
+configurations.runtimeClasspath {
+    // Omit metadata-only Compose aliases that collide with the androidx desktop jar filenames.
+    exclude(group = "org.jetbrains.compose.runtime", module = "runtime-desktop")
+    exclude(group = "org.jetbrains.compose.runtime", module = "runtime-saveable-desktop")
+}
 application {
     applicationName = "LightZone"
     applicationDefaultJvmArgs += listOf(
