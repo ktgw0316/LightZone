@@ -2,7 +2,10 @@ use image::DynamicImage;
 use rawler::{
     RawImageData,
     decoders::{Decoder, RawDecodeParams},
-    imgop::render::{RenderOptions, render, render_linear_raw},
+    imgop::{
+        color::OutputSpace,
+        render::{ProcessingStep, RenderOptions, StepSet, render, render_linear_raw},
+    },
     rawsource::RawSource,
 };
 use serde_json::json;
@@ -70,6 +73,16 @@ pub struct OwnedBayer {
     width: u32,
     height: u32,
     bits_per_sample: u32,
+}
+
+#[repr(C)]
+#[derive(Default)]
+pub struct OwnedRgb16 {
+    data: *mut u16,
+    len: usize,
+    width: u32,
+    height: u32,
+    channels: u32,
 }
 
 thread_local! {
@@ -336,6 +349,57 @@ fn bayer_pixels(session: &mut RawSession) -> Result<(usize, usize, usize, Vec<u1
     Ok((raw.width, raw.height, raw.bps, data))
 }
 
+fn linear_rgb_options() -> RenderOptions {
+    let mut steps = StepSet::all();
+    for step in [
+        ProcessingStep::BaselineExposure,
+        ProcessingStep::ProfileRender,
+        ProcessingStep::ToneCurve,
+        ProcessingStep::CropActiveArea,
+        ProcessingStep::CropDefault,
+        ProcessingStep::CropUser,
+        ProcessingStep::DefaultScale,
+        ProcessingStep::Denoise,
+        ProcessingStep::Sharpen,
+        ProcessingStep::Exposure,
+        ProcessingStep::AutoExposure,
+        ProcessingStep::TransferFunction,
+    ] {
+        steps.remove(step);
+    }
+    RenderOptions {
+        steps,
+        color_space: OutputSpace::ProPhotoRgb,
+        ..RenderOptions::default()
+    }
+}
+
+fn linear_rgb16_pixels(session: &RawSession) -> Result<(usize, usize, Vec<u16>), String> {
+    let raw = session
+        .decoder
+        .raw_image(&session.source, &session.params, false)
+        .map_err(|error| error.to_string())?;
+    let image = render(raw, &linear_rgb_options()).map_err(|error| error.to_string())?;
+    if image.channels != 3 {
+        return Err(format!(
+            "Expected 3 linear RGB channels, found {}",
+            image.channels
+        ));
+    }
+    let expected = image
+        .width
+        .checked_mul(image.height)
+        .and_then(|pixels| pixels.checked_mul(image.channels))
+        .ok_or_else(|| "Decoded linear RGB image is too large".to_string())?;
+    if image.data.len() != expected {
+        return Err(format!(
+            "Invalid linear RGB buffer: expected {expected}, found {}",
+            image.data.len()
+        ));
+    }
+    Ok((image.width, image.height, image.to_u16()))
+}
+
 fn extract_image(session: &RawSession, mode: c_int) -> Result<DynamicImage, String> {
     if mode == IMAGE_DEVELOPED {
         let raw = session
@@ -514,6 +578,51 @@ pub extern "C" fn lightzone_rawler_bayer(
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn lightzone_rawler_linear_rgb16(
+    handle: *mut RawSession,
+    output: *mut OwnedRgb16,
+) -> c_int {
+    if handle.is_null() || output.is_null() {
+        set_error("RAW decoder handle or linear RGB output is null");
+        return -1;
+    }
+    unsafe { ptr::write(output, OwnedRgb16::default()) };
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let session = unsafe { &*handle };
+        let (width, height, samples) = linear_rgb16_pixels(session)?;
+        let width = u32::try_from(width).map_err(|_| "Linear RGB width exceeds ABI limits")?;
+        let height = u32::try_from(height).map_err(|_| "Linear RGB height exceeds ABI limits")?;
+        let data = samples.into_boxed_slice();
+        let output = unsafe { &mut *output };
+        output.len = data.len();
+        output.width = width;
+        output.height = height;
+        output.channels = 3;
+        output.data = Box::into_raw(data) as *mut u16;
+        Ok::<(), String>(())
+    }));
+    match result {
+        Ok(Ok(())) => 0,
+        Ok(Err(error)) => {
+            set_error(error);
+            -1
+        }
+        Err(_) => {
+            set_error("The RAW decoder panicked while rendering linear RGB");
+            -1
+        }
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn lightzone_rawler_free_rgb16(data: *mut u16, len: usize) {
+    if !data.is_null() {
+        let slice = ptr::slice_from_raw_parts_mut(data, len);
+        drop(unsafe { Box::from_raw(slice) });
+    }
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn lightzone_rawler_free_bayer(data: *mut u16, len: usize) {
     if !data.is_null() {
         let slice = ptr::slice_from_raw_parts_mut(data, len);
@@ -556,5 +665,32 @@ pub extern "C" fn lightzone_rawler_free_image(data: *mut u8, len: usize) {
     if !data.is_null() {
         let slice = ptr::slice_from_raw_parts_mut(data, len);
         drop(unsafe { Box::from_raw(slice) });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn linear_rgb_options_keep_calibration_and_demosaicing_without_encoding() {
+        let options = linear_rgb_options();
+        assert_eq!(options.color_space, OutputSpace::ProPhotoRgb);
+        for step in [
+            ProcessingStep::Rescale,
+            ProcessingStep::Demosaic,
+            ProcessingStep::WhiteBalance,
+            ProcessingStep::Calibrate,
+        ] {
+            assert!(options.steps.contains(step));
+        }
+        for step in [
+            ProcessingStep::BaselineExposure,
+            ProcessingStep::ProfileRender,
+            ProcessingStep::ToneCurve,
+            ProcessingStep::TransferFunction,
+        ] {
+            assert!(!options.steps.contains(step));
+        }
     }
 }

@@ -35,6 +35,13 @@ final class RawlerNative {
             ValueLayout.JAVA_INT.withName("height"),
             ValueLayout.JAVA_INT.withName("bitsPerSample"),
             MemoryLayout.paddingLayout(32));
+    private static final GroupLayout RGB16_LAYOUT = MemoryLayout.structLayout(
+            ValueLayout.ADDRESS.withName("data"),
+            ValueLayout.JAVA_LONG.withName("len"),
+            ValueLayout.JAVA_INT.withName("width"),
+            ValueLayout.JAVA_INT.withName("height"),
+            ValueLayout.JAVA_INT.withName("channels"),
+            MemoryLayout.paddingLayout(32));
     private static final MethodHandle OPEN;
     private static final MethodHandle CLOSE;
     private static final MethodHandle DESCRIBE;
@@ -43,6 +50,8 @@ final class RawlerNative {
     private static final MethodHandle FREE_IMAGE;
     private static final MethodHandle BAYER;
     private static final MethodHandle FREE_BAYER;
+    private static final MethodHandle LINEAR_RGB16;
+    private static final MethodHandle FREE_RGB16;
     private static final long IMAGE_DATA = IMAGE_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("data"));
     private static final long IMAGE_LEN = IMAGE_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("len"));
     private static final long IMAGE_WIDTH = IMAGE_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("width"));
@@ -53,6 +62,11 @@ final class RawlerNative {
     private static final long BAYER_WIDTH = BAYER_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("width"));
     private static final long BAYER_HEIGHT = BAYER_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("height"));
     private static final long BAYER_BITS = BAYER_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("bitsPerSample"));
+    private static final long RGB16_DATA = RGB16_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("data"));
+    private static final long RGB16_LEN = RGB16_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("len"));
+    private static final long RGB16_WIDTH = RGB16_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("width"));
+    private static final long RGB16_HEIGHT = RGB16_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("height"));
+    private static final long RGB16_CHANNELS = RGB16_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("channels"));
 
     static {
         loadLibrary();
@@ -72,6 +86,10 @@ final class RawlerNative {
         BAYER = downcall(symbols, "lightzone_rawler_bayer",
                 FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
         FREE_BAYER = downcall(symbols, "lightzone_rawler_free_bayer",
+                FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.JAVA_LONG));
+        LINEAR_RGB16 = downcall(symbols, "lightzone_rawler_linear_rgb16",
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+        FREE_RGB16 = downcall(symbols, "lightzone_rawler_free_rgb16",
                 FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.JAVA_LONG));
     }
 
@@ -191,6 +209,38 @@ final class RawlerNative {
             throw e;
         } catch (Throwable e) {
             throw new IOException("Could not decode Bayer data", e);
+        }
+    }
+
+    static LinearRgbImage linearRgb16(MemorySegment handle) throws IOException {
+        try (Arena arena = Arena.ofConfined()) {
+            final MemorySegment out = arena.allocate(RGB16_LAYOUT);
+            final int status = (int) LINEAR_RGB16.invokeExact(handle, out);
+            if (status != 0) {
+                throw new IOException(lastError());
+            }
+            final MemorySegment data = out.get(ValueLayout.ADDRESS, RGB16_DATA);
+            final long len = out.get(ValueLayout.JAVA_LONG, RGB16_LEN);
+            try {
+                final int width = out.get(ValueLayout.JAVA_INT, RGB16_WIDTH);
+                final int height = out.get(ValueLayout.JAVA_INT, RGB16_HEIGHT);
+                final int channels = out.get(ValueLayout.JAVA_INT, RGB16_CHANNELS);
+                if (data.address() == 0 || len <= 0 || len > Integer.MAX_VALUE
+                        || width <= 0 || height <= 0 || channels != 3
+                        || len != (long) width * height * channels) {
+                    throw new IOException("Rawler returned an invalid linear RGB image");
+                }
+                final short[] samples = new short[(int) len];
+                MemorySegment.ofArray(samples).copyFrom(
+                        MemorySegment.ofAddress(data.address()).reinterpret(len * Short.BYTES));
+                return new LinearRgbImage(width, height, samples);
+            } finally {
+                FREE_RGB16.invokeExact(data, len);
+            }
+        } catch (IOException e) {
+            throw e;
+        } catch (Throwable e) {
+            throw new IOException("Could not render linear 16-bit RGB with Rawler", e);
         }
     }
 

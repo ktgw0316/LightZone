@@ -35,6 +35,14 @@ provides camera information and dimensions, and the reader exposes embedded
 preview and thumbnail images through `readPreview()` and ImageIO's thumbnail
 methods.
 
+Applications that need demosaiced linear data can call `readLinearRgb16(0)`.
+It returns interleaved unsigned 16-bit samples in linear ProPhoto RGB, with
+camera calibration and white balance applied, but without tone curves or
+transfer encoding. Interpret each Java `short` sample as unsigned using
+`sample & 0xffff`. LightZone's Rawler decoder wraps these samples in its
+matching linear ProPhoto color model. `readRaw(0)` remains available for Bayer
+sensor data.
+
 ```java
 try (ImageInputStream input = ImageIO.createImageInputStream(rawFile)) {
     final Iterator<ImageReader> readers = ImageIO.getImageReaders(input);

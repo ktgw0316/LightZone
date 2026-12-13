@@ -170,6 +170,15 @@ public final class RawlerImageReader extends ImageReader {
     }
 
     /**
+     * Reads a demosaiced linear ProPhoto RGB image as interleaved unsigned
+     * 16-bit samples. This bypasses output tone curves and transfer encoding.
+     */
+    public LinearRgbImage readLinearRgb16(int imageIndex) throws IOException {
+        checkImageIndex(imageIndex);
+        return RawlerNative.linearRgb16(open());
+    }
+
+    /**
      * Returns Rawler's camera and sensor metadata for this image.
      */
     public RawlerImageMetadata getRawMetadata() throws IOException {
