@@ -56,7 +56,10 @@ module ImageEditorDisplay {
 
   // paintComponent, drawBackgroundTile, and updateTileComputingStatus.
   action paint(clip) = {
-    val nowValid = s.valid.union(clip.intersect(s.rendered))
+    val staleValid = clip.filter(t =>
+      s.valid.contains(t) and not(s.rendered.contains(t))
+        and s.background.get(t) == NONE)
+    val nowValid = s.valid.exclude(staleValid).union(clip.intersect(s.rendered))
     val requested = s.requests.get(0).union(s.requests.get(1))
     val newTiles = clip.exclude(nowValid).exclude(requested)
     val slot = if (s.requests.get(0) == Set()) 0 else 1
@@ -96,17 +99,20 @@ module ImageEditorDisplay {
       s' = s.with("rendered", s.rendered.union(Set(tile)))
         .with("jobs", s.jobs.set(slot, s.jobs.get(slot).exclude(Set(tile))))
         .with("remaining", s.remaining.set(slot, left))
-        .with("requests", if (left == Set()) s.requests.set(slot, Set()) else s.requests)
+        .with("requests", s.requests.set(slot, left))
         .with("callbacks", s.callbacks.union(Set((s.generation, tile)))),
     }
   }
 
-  // TileManager.tileComputationFailure logs the error but keeps the request.
+  // A failed tile leaves the outstanding request so a later paint can retry it.
   action failTile(slot, tile) = all {
     SLOTS.contains(slot),
     TILES.contains(tile),
     s.jobs.get(slot).contains(tile),
-    s' = s.with("jobs", s.jobs.set(slot, s.jobs.get(slot).exclude(Set(tile)))),
+    val left = s.remaining.get(slot).exclude(Set(tile))
+    s' = s.with("jobs", s.jobs.set(slot, s.jobs.get(slot).exclude(Set(tile))))
+      .with("remaining", s.remaining.set(slot, left))
+      .with("requests", s.requests.set(slot, left)),
   }
 
   // An old image's queued event is rejected by repaintTile.
@@ -152,16 +158,17 @@ module ImageEditorDisplay {
   val noDuplicateRequests =
     s.requests.get(0).intersect(s.requests.get(1)) == Set()
 
-  // Diagnostic properties: these describe desired recovery, not guarantees of
-  // the existing implementation. Each is violated by a reproducible trace.
+  // Recovery properties expected of the fixed implementation.
   val noFailedRequestBlocksRetry = TILES.forall(t =>
     not(s.visible.contains(t) and not(s.valid.contains(t))
       and not(s.rendered.contains(t))
       and SLOTS.exists(r => s.remaining.get(r).contains(t) and not(s.jobs.get(r).contains(t)))))
 
   val noLostValidTile = TILES.forall(t =>
-    not(s.visible.contains(t) and s.valid.contains(t)
-      and not(s.rendered.contains(t)) and s.background.get(t) == NONE))
+    not(s.visible.contains(t) and s.displayed.get(t) == NONE
+      and s.valid.contains(t) and not(s.rendered.contains(t))
+      and s.background.get(t) == NONE
+      and not(SLOTS.exists(r => s.remaining.get(r).contains(t)))))
 
   run successfulBatchTest = init
     .then(paint(TILES))
@@ -176,15 +183,15 @@ module ImageEditorDisplay {
     .expect(s.valid == TILES and s.requests.get(0) == Set()
       and s.displayed.get(1) == 0)
 
-  run failureBlocksRetryTest = init
+  run failedTileCanBeRetriedTest = init
     .then(paint(TILES))
     .then(failTile(0, 0))
     .then(paint(TILES))
-    .expect(not(noFailedRequestBlocksRetry)
-      and s.remaining.get(0).contains(0) and not(s.jobs.get(0).contains(0))
-      and s.requests.get(1) == Set())
+    .expect(noFailedRequestBlocksRetry
+      and s.requests.get(0) == Set(1) and s.requests.get(1) == Set(0)
+      and s.jobs.get(1).contains(0))
 
-  run handledTileBlockedByBatchTest = init
+  run handledTileCanBeRetriedAfterEvictionTest = init
     .then(paint(TILES))
     .then(complete(0, 0))
     .then(evictRendered(0))
@@ -192,8 +199,8 @@ module ImageEditorDisplay {
     .then(deliver(0, 0))
     .then(paint(Set(0)))
     .expect(s.displayed.get(0) == NONE and not(s.valid.contains(0))
-      and s.requests.get(0).contains(0) and not(s.remaining.get(0).contains(0))
-      and s.jobs.get(0) == Set() and s.requests.get(1) == Set())
+      and s.requests.get(0) == Set(0) and s.remaining.get(0).contains(0)
+      and s.jobs.get(0) == Set(0) and s.requests.get(1) == Set())
 
   run separateRequestsTest = init
     .then(paint(Set(0)))
@@ -213,8 +220,9 @@ module ImageEditorDisplay {
     .then(evictRendered(0))
     .then(evictBackground(0))
     .then(paint(Set(0)))
-    .expect(not(noLostValidTile) and s.displayed.get(0) == NONE
-      and s.requests.get(0) == Set() and s.requests.get(1) == Set())
+    .expect(noLostValidTile and s.displayed.get(0) == NONE
+      and not(s.valid.contains(0))
+      and s.requests.get(0) == Set(0) and s.jobs.get(0) == Set(0))
 
   run oldCallbackTest = init
     .then(paint(Set(0)))

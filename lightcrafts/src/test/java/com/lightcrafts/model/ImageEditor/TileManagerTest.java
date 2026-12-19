@@ -26,6 +26,7 @@ class TileManagerTest {
         var failedRequest = image.requests.getFirst();
         manager.tileComputationFailure(this, new TileRequest[]{failedRequest},
                 image, 1, 0, new RuntimeException("simulated tile failure"));
+        assertEquals(1, manager.pendingTiles(image, 0));
 
         var failedTile = List.of(new Point(1, 0));
         assertEquals(1, manager.queueTiles(image, 0, new ArrayList<>(failedTile),

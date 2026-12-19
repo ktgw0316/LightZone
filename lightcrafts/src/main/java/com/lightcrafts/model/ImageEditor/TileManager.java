@@ -89,7 +89,7 @@ class PaintRequest implements PaintContext {
     }
 
     boolean hasTile(Point tile) {
-        return tiles.contains(tile);
+        return tiles.contains(tile) && !handledTiles.contains(tile);
     }
 
     boolean handleTile(int tileX, int tileY) {
@@ -97,6 +97,15 @@ class PaintRequest implements PaintContext {
         if (!cancelled && tiles.contains(thisTile) && !handledTiles.contains(thisTile)) {
             tileHandler.handle(tileX, tileY, this);
             handledTiles.add(thisTile);
+            pendingTiles--;
+            return true;
+        }
+        return false;
+    }
+
+    boolean failTile(int tileX, int tileY) {
+        Point thisTile = new Point(tileX, tileY);
+        if (!cancelled && tiles.contains(thisTile) && handledTiles.add(thisTile)) {
             pendingTiles--;
             return true;
         }
@@ -134,6 +143,15 @@ public class TileManager implements TileComputationListener {
         final var removed = requests.stream()
                 .filter(pr -> pr.getTileRequest() == tileRequest)
                 .filter(pr -> pr.handleTile(tileX, tileY))
+                .findFirst()
+                .filter(pr -> pr.getPendingTiles() == 0);
+        removed.ifPresent(requests::remove);
+    }
+
+    private void failTile(TileRequest tileRequest, int tileX, int tileY) {
+        final var removed = requests.stream()
+                .filter(pr -> pr.getTileRequest() == tileRequest)
+                .filter(pr -> pr.failTile(tileX, tileY))
                 .findFirst()
                 .filter(pr -> pr.getPendingTiles() == 0);
         removed.ifPresent(requests::remove);
@@ -213,6 +231,7 @@ public class TileManager implements TileComputationListener {
                                        PlanarImage image, int tileX, int tileY,
                                        final Throwable situation) {
         logger.warn("failed tile {}:{}", tileX, tileY, situation);
+        failTile(tileRequests[0], tileX, tileY);
         // TODO: eventually this should go away...
         /*
         EventQueue.invokeLater(

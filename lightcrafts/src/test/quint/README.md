@@ -1,8 +1,7 @@
 # Image editor tile display model
 
-`ImageEditorDisplay.qnt` models the current implementation, not a proposed fix.
-It is a finite abstraction for investigating missing tiles; it does not execute
-the Java code.
+`ImageEditorDisplay.qnt` is a finite abstraction of tile display and recovery;
+it does not execute the Java code.
 
 ## Code correspondence
 
@@ -14,10 +13,11 @@ the Java code.
 | `deliver` | `LCTileHandler` posts an event; `repaintTile` rejects an event for an old image. |
 | `evictRendered`, `evictBackground` | The tile cache no longer returns a tile, or a [`SoftValueHashMap`](../../lightcrafts/src/main/java/com/lightcrafts/utils/SoftValueHashMap.java) value is reclaimed. |
 
-`requests` retains the *original* membership of an outstanding batch, whereas
-`remaining` tracks its unhandled tiles and `jobs` tracks computations that can
-still complete. This distinction matters: `queueTiles` removes duplicates
-using `PaintRequest.hasTile`, even when that tile has already been handled.
+`requests` and `remaining` contain tiles that are still eligible for
+deduplication and have not yet been handled; `jobs` tracks computations that
+can still complete. `PaintRequest` keeps its original batch, but
+`PaintRequest.hasTile` no longer treats a completed or failed tile as pending,
+so a later paint can retry it.
 The `background` and `displayed` maps use `-1` for no tile and `0` or `1` for
 the image generation. An old background is intentionally retained across a
 same-bounds image change, as in the Java code.
@@ -62,21 +62,21 @@ checks deduplication within this model. `verify` uses Apalache and the step
 bound shown; it may need to download the local model-checking backend.
 `quint run` is random simulation rather than exhaustive model checking.
 
-The following desired recovery properties intentionally **fail** on the
-current model. Each command should report a counterexample and exit nonzero:
+The recovery invariants should hold for the corrected model:
 
 ```shell
 quint verify ImageEditorDisplay.qnt --invariant noFailedRequestBlocksRetry --max-steps=4
 quint verify ImageEditorDisplay.qnt --invariant noLostValidTile --max-steps=7
 ```
 
-- `noFailedRequestBlocksRetry`: after a tile computation fails, the scheduler
-  has no remaining job for that tile but `TileManager` still retains it in the
-  request, so subsequent paints cannot enqueue it again.
-- `noLostValidTile`: after a tile has been painted, both caches can become
-  unavailable while `validImageBackground` remains true. A subsequent paint
-  can draw the default background without requesting a new computation.
+- `noFailedRequestBlocksRetry`: after a tile computation fails, it is removed
+  from the active request's deduplication set, allowing a later paint to
+  enqueue it again.
+- `noLostValidTile`: after both the rendered tile and its cached background
+  disappear, the next paint clears the stale valid flag and queues a new
+  computation. The invariant describes the post-paint state; eviction can be
+  detected only when the tile is painted again.
 
-The named Quint tests also exercise successful partial and separate requests,
-an already-handled tile retained in a failed batch, rejection of an old image
-callback, and deliberate reuse of an old background.
+The named Quint tests exercise successful partial and separate requests,
+retrying failed and evicted tiles, rejection of an old image callback, and
+deliberate reuse of an old background.
