@@ -527,11 +527,11 @@ public class ComboFrame
             JComponent toolbar = editor.getToolBar();
             toolbar.add(memory);
         }
-        layout.updateEditor(templates, editor, history, info);
     }
 
     @Override
     public void finishDocumentUpdate() {
+        layout.updateEditor(templates, editor, history, info);
         setContentPane(layout);
         header.update();
         menus.update();
