@@ -15,19 +15,24 @@ public class HiDpi {
     public static final AffineTransform inverseDefaultTransform;
 
     static {
-        final GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
-        final GraphicsDevice gd = ge.getScreenDevices()[0];
-        final GraphicsConfiguration gc = gd.getConfigurations()[0];
+        if (GraphicsEnvironment.isHeadless()) {
+            defaultTransform = new AffineTransform();
+            inverseDefaultTransform = new AffineTransform();
+        } else {
+            final GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
+            final GraphicsDevice gd = ge.getScreenDevices()[0];
+            final GraphicsConfiguration gc = gd.getConfigurations()[0];
 
-        defaultTransform = gc.getDefaultTransform();
+            defaultTransform = gc.getDefaultTransform();
 
-        AffineTransform inv;
-        try {
-            inv = defaultTransform.createInverse();
-        } catch (NoninvertibleTransformException ignored) {
-            inv = null;
+            AffineTransform inv;
+            try {
+                inv = defaultTransform.createInverse();
+            } catch (NoninvertibleTransformException ignored) {
+                inv = null;
+            }
+            inverseDefaultTransform = inv;
         }
-        inverseDefaultTransform = inv;
     }
 
     public static void resetTransformScaleOf(Graphics2D g) {
