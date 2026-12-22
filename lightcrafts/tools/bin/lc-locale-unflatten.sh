@@ -19,7 +19,7 @@
 
 if [ $# -ne 1 ]; then
     echo "usage: cat (flat-properties) | lc-locale-unflatten.sh (locale)"
-    exit -1
+    exit 1
 fi
 locale=$1
 echo using locale \"$1\"
@@ -29,10 +29,10 @@ echo using locale \"$1\"
 separatorPre='# \*\*\* flattened from'
 separatorPost='\*\*\*'
 
-tempdir=locale-unflatten
+tempdir="locale-unflatten"
 
 mkdir $tempdir
-cd $tempdir
+cd $tempdir || exit 1
 # skip the first line, containing the revision stamp:
 tail +2 | \
 # split into files by the separators:
@@ -44,7 +44,7 @@ for split in $tempdir/*; do
     dir=`dirname $file`
     name=`basename -s .properties $file`_$locale.properties
     dir=`dirname $file`
-    mkdir -p $dir 2>&1 > /dev/null
+    mkdir -p $dir > /dev/null 2>&1
     tail +2 $split > $dir/$name
 done
 

@@ -1,4 +1,5 @@
-#!/usr/bin/env bash
+#!/bin/sh
+
 set -e
 
 ME="$0"
@@ -45,7 +46,7 @@ else
     if [ -z "$LC_RECURSE" ]
     then
         FILE2_DIR=$(dirname "$FILE2")
-        if [ "$FILE2_DIR" != . -a "${FILE1:0:3}" = ../ ]
+        if [ "$FILE2_DIR" != . ] && [ "${FILE1:0:3}" = ../ ]
         then
             ##
             # We have a case like:
