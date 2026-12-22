@@ -376,6 +376,8 @@ public class ImageEditorDisplay extends JPanel {
                     cachedTile.getMinX(), cachedTile.getMinY(), this);
         }
 
+        validImageBackground[tx][ty] = false;
+
         if (backgroundImage instanceof BufferedImage) {
             return g2d.drawImage((BufferedImage) backgroundImage, tileClipRect.x, tileClipRect.y, this);
         }
