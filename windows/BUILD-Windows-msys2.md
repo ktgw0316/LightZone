@@ -18,7 +18,7 @@ Download and install (or unpack) following:
   1. Install common packages:
 
     ```shell
-    pacman -S diffutils git make tar pactoys
+    pacman -S diffutils git make pactoys perl tar
     ```
 
   1. Install ucrt-x86_64 packages:

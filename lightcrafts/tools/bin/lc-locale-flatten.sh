@@ -15,7 +15,7 @@ separatorPost='***'
 files=`find . -name "*.properties" | grep -v "_" | sort`
 
 # Stamp the flat form with its revision number:
-echo -n "# "
+printf "# "
 git log -1 | grep '^commit '
 
 for file in $files; do
