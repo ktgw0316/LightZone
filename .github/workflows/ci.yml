@@ -18,151 +18,222 @@ jobs:
             distribution: liberica
     runs-on: ${{ matrix.os }}
     steps:
-    - uses: actions/checkout@v6
-    - name: Set up JDK ${{ matrix.java }}
-      uses: actions/setup-java@v5
-      with:
-        java-version: '25'
-        distribution: ${{ matrix.distribution }}
-    - name: Setup Gradle
-      uses: gradle/actions/setup-gradle@v5
-    - name: Cache Gradle dependencies
-      uses: actions/cache@v4
-      with:
-        path: |
-          ~/.gradle/caches
-          ~/.gradle/wrapper
-        key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-        restore-keys: |
-          gradle-${{ runner.os }}-
-    - name: Install MSYS2 on Windows
-      if: startsWith(matrix.os, 'windows')
-      uses: msys2/setup-msys2@v2
-      with:
-        msystem: UCRT64
-        update: true
-        install: diffutils git iconv make perl
-        pacboy: lcms2 libraw lensfun ntldd-git pkgconf toolchain
-    - name: Build on Windows
-      if: startsWith(matrix.os, 'windows')
-      shell: msys2 {0}
-      run: |
-        export PATH=/msys64/usr/bin/:/msys32/usr/bin/:$PATH
-        export MSSDK_HOME=/c/Program\ Files\ \(x86\)/Windows\ Kits/10/Lib/10.0.22621.0
-        ./gradlew jpackage
-        # MSYSTEM=MINGW32 TARGET_ARCH=i686 ./gradlew jpackage
-    - name: Build on macOS
-      if: startsWith(matrix.os, 'macos')
-      run: |
-        export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
-        brew install lensfun libomp libraw
-        if [ "${{ matrix.os }}" == "macos-15" ]; then
-          export LIBOMP_PATH=/opt/homebrew/opt/libomp
-          TARGET_ARCH=arm64 ./gradlew jpackage
-        else
+      - uses: actions/checkout@v6
+      - name: Set up JDK ${{ matrix.java }}
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: ${{ matrix.distribution }}
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+      - name: Install MSYS2 on Windows
+        if: startsWith(matrix.os, 'windows')
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: diffutils git iconv make perl
+          pacboy: lcms2 libraw lensfun ntldd-git pkgconf toolchain
+      - name: Build on Windows
+        if: startsWith(matrix.os, 'windows')
+        shell: msys2 {0}
+        run: |
+          export PATH=/msys64/usr/bin/:/msys32/usr/bin/:$PATH
+          export MSSDK_HOME=/c/Program\ Files\ \(x86\)/Windows\ Kits/10/Lib/10.0.22621.0
           ./gradlew jpackage
-        fi
-    - name: Give macOS package a unique asset name
-      if: startsWith(matrix.os, 'macos')
-      env:
-        OS_LABEL: ${{ matrix.os }}
-      run: |
-        shopt -s nullglob
-        packages=(macosx/build/jpackage/LightZone-*.dmg)
-        if (( ${#packages[@]} != 1 )); then
-          printf 'Expected one macOS package, found %s\n' "${#packages[@]}" >&2
-          exit 1
-        fi
-        mv "${packages[0]}" "macosx/build/jpackage/LightZone-${OS_LABEL}-${RUNNER_ARCH}.dmg"
-    - name: Build on Ubuntu
-      if: startsWith(matrix.os, 'ubuntu')
-      run: |
-        sudo add-apt-repository -y ppa:lightzone-team/lightzone
-        sudo apt update -y
-        sudo apt install -y \
-          libejml-java \
-          libglib2.0-dev \
-          libjetbrains-annotations-java \
-          libjiconfont-font-awesome-java \
-          libjiconfont-google-material-design-icons-java \
-          libjiconfont-swing-java \
-          liblensfun-dev \
-          liblombok-java \
-          libraw-dev \
-          libtiff-dev \
-          tidy
-        ./gradlew jpackage
-    - name: Upload Artifacts on Windows
-      if: startsWith(matrix.os, 'windows')
-      uses: actions/upload-artifact@v7
-      with:
-        name: lightzone-${{ matrix.os }}
-        path: |
-          windows/build/jpackage/LightZone-*.msi
-    - name: Upload Artifacts on macOS
-      if: startsWith(matrix.os, 'macos')
-      uses: actions/upload-artifact@v7
-      with:
-        name: lightzone-${{ matrix.os }}
-        path: |
-          macosx/build/jpackage/LightZone-*.dmg
-    - name: Upload Artifacts on Ubuntu
-      if: startsWith(matrix.os, 'ubuntu')
-      uses: actions/upload-artifact@v7
-      with:
-        name: lightzone-${{ matrix.os }}
-        path: |
-          linux/build/jpackage/lightzone*.deb
+          # MSYSTEM=MINGW32 TARGET_ARCH=i686 ./gradlew jpackage
+      - name: Build on macOS
+        if: startsWith(matrix.os, 'macos')
+        run: |
+          export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+          brew install lensfun libomp libraw
+          if [ "${{ matrix.os }}" == "macos-15" ]; then
+            export LIBOMP_PATH=/opt/homebrew/opt/libomp
+            TARGET_ARCH=arm64 ./gradlew jpackage
+          else
+            ./gradlew jpackage
+          fi
+      - name: Give macOS package a unique asset name
+        if: startsWith(matrix.os, 'macos')
+        env:
+          OS_LABEL: ${{ matrix.os }}
+        run: |
+          shopt -s nullglob
+          packages=(macosx/build/jpackage/LightZone-*.dmg)
+          if (( ${#packages[@]} != 1 )); then
+            printf 'Expected one macOS package, found %s\n' "${#packages[@]}" >&2
+            exit 1
+          fi
+          mv "${packages[0]}" "macosx/build/jpackage/LightZone-${OS_LABEL}-${RUNNER_ARCH}.dmg"
+      - name: Build on Ubuntu
+        if: startsWith(matrix.os, 'ubuntu')
+        run: |
+          sudo add-apt-repository -y ppa:lightzone-team/lightzone
+          sudo apt update -y
+          sudo apt install -y \
+            libejml-java \
+            libglib2.0-dev \
+            libjetbrains-annotations-java \
+            libjiconfont-font-awesome-java \
+            libjiconfont-google-material-design-icons-java \
+            libjiconfont-swing-java \
+            liblensfun-dev \
+            liblombok-java \
+            libraw-dev \
+            libtiff-dev \
+            tidy
+          ./gradlew jpackage
+      - name: Rename Ubuntu package
+        if: startsWith(matrix.os, 'ubuntu')
+        run: |
+          for f in linux/build/jpackage/lightzone*.deb; do
+            mv "$f" "${f%.deb}-ubuntu.deb"
+          done
+      - name: Upload Artifacts on Windows
+        if: startsWith(matrix.os, 'windows')
+        uses: actions/upload-artifact@v7
+        with:
+          name: lightzone-${{ matrix.os }}
+          path: |
+            windows/build/jpackage/LightZone-*.msi
+      - name: Upload Artifacts on macOS
+        if: startsWith(matrix.os, 'macos')
+        uses: actions/upload-artifact@v7
+        with:
+          name: lightzone-${{ matrix.os }}
+          path: |
+            macosx/build/jpackage/LightZone-*.dmg
+      - name: Upload Artifacts on Ubuntu
+        if: startsWith(matrix.os, 'ubuntu')
+        uses: actions/upload-artifact@v7
+        with:
+          name: lightzone-${{ matrix.os }}
+          path: |
+            linux/build/jpackage/lightzone*.deb
 
   build_on_Fedora:
     runs-on: ubuntu-latest
     container: ghcr.io/ktgw0316/lightzone-builder:fedora43
     steps:
-    - uses: actions/checkout@v6
-    - name: Set up JDK 25
-      uses: actions/setup-java@v5
-      with:
-        java-version: '25'
-        distribution: 'liberica'
-    - name: Build on Fedora
-      run: |
-        patch -p1 < linux/fedora.patch
-        ./gradlew jpackage
-    - name: Upload Artifacts on Fedora
-      uses: actions/upload-artifact@v7
-      with:
-        name: lightzone-fedora
-        path: |
-          linux/build/jpackage/lightzone*.rpm
+      - uses: actions/checkout@v6
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'liberica'
+      - name: Build on Fedora
+        run: |
+          patch -p1 < linux/fedora.patch
+          ./gradlew jpackage
+      - name: Upload Artifacts on Fedora
+        uses: actions/upload-artifact@v7
+        with:
+          name: lightzone-fedora
+          path: |
+            linux/build/jpackage/lightzone*.rpm
+
+  build_on_Debian:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Configure legacy PPA signature compatibility
+        run: |
+          mkdir -p /etc/crypto-policies/back-ends
+          cp /usr/share/apt/default-sequoia.config \
+             /etc/crypto-policies/back-ends/apt-sequoia.config
+          sed -i \
+            's/sha1.second_preimage_resistance = 2026-02-01/sha1.second_preimage_resistance = 2028-02-01/' \
+            /etc/crypto-policies/back-ends/apt-sequoia.config
+      - name: Add LightZone PPA
+        run: |
+          apt-get update
+          apt-get install -y ca-certificates curl gnupg
+          install -d -m 755 /etc/apt/keyrings
+          curl -fsSL \
+            'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x2DA92BDC746F2AA4B4D731A85AA486499A711C63' \
+            | gpg --dearmor \
+            -o /etc/apt/keyrings/lightzone-ppa.gpg
+          chmod 644 /etc/apt/keyrings/lightzone-ppa.gpg
+          echo "deb [signed-by=/etc/apt/keyrings/lightzone-ppa.gpg] https://ppa.launchpadcontent.net/lightzone-team/lightzone/ubuntu noble main" \
+            > /etc/apt/sources.list.d/lightzone-ppa.list
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y \
+            build-essential \
+            debhelper \
+            devscripts \
+            fakeroot \
+            git \
+            libglib2.0-dev \
+            libjiconfont-google-material-design-icons-java \
+            liblcms2-dev \
+            liblensfun-dev \
+            libjpeg-dev \
+            libraw-dev \
+            libtiff-dev \
+            libx11-dev \
+            libxml2-utils \
+            make \
+            pkg-config \
+            patch
+      - uses: actions/checkout@v6
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'liberica'
+      - name: Build on Debian
+        run: ./gradlew jpackage
+      - name: Rename Debian package
+        run: |
+          for f in linux/build/jpackage/lightzone*.deb; do
+            mv "$f" "${f%.deb}-debian.deb"
+          done
+      - name: Upload Artifacts on Debian
+        uses: actions/upload-artifact@v7
+        with:
+          name: lightzone-debian
+          path: |
+            linux/build/jpackage/lightzone*.deb
 
   release:
-    needs: [build, build_on_Fedora]
+    needs: [build, build_on_Fedora, build_on_Debian]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-    - name: Download all artifacts
-      uses: actions/download-artifact@v8
-      with:
-        path: artifacts
-        merge-multiple: true
-    - name: Publish GitHub Release
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: |
-        PRERELEASE_FLAG=""
-        if [[ "${GITHUB_REF_NAME}" == *-* ]]; then
-          PRERELEASE_FLAG="--prerelease"
-        fi
-        if ! gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-          gh release create "${GITHUB_REF_NAME}" \
+      - name: Download all artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PRERELEASE_FLAG=""
+          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+          if ! gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release create "${GITHUB_REF_NAME}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --title "${GITHUB_REF_NAME}" \
+              --generate-notes \
+              ${PRERELEASE_FLAG}
+          fi
+          gh release upload "${GITHUB_REF_NAME}" \
             --repo "${GITHUB_REPOSITORY}" \
-            --title "${GITHUB_REF_NAME}" \
-            --generate-notes \
-            ${PRERELEASE_FLAG}
-        fi
-        gh release upload "${GITHUB_REF_NAME}" \
-          --repo "${GITHUB_REPOSITORY}" \
-          --clobber \
-          artifacts/*
+            --clobber \
+            artifacts/*
