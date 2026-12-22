@@ -146,6 +146,18 @@ jobs:
     container: debian:trixie
     steps:
       - uses: actions/checkout@v6
+      - name: Add LightZone PPA
+        run: |
+          apt-get update
+          apt-get install -y ca-certificates curl gnupg
+          install -d -m 755 /etc/apt/keyrings
+          curl -fsSL \
+            'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x2DA92BDC746F2AA4B4D731A85AA486499A711C63' \
+            | gpg --dearmor \
+            -o /etc/apt/keyrings/lightzone-ppa.gpg
+          chmod 644 /etc/apt/keyrings/lightzone-ppa.gpg
+          echo "deb [signed-by=/etc/apt/keyrings/lightzone-ppa.gpg] https://ppa.launchpadcontent.net/lightzone-team/lightzone/ubuntu noble main" \
+            > /etc/apt/sources.list.d/lightzone-ppa.list
       - name: Install build dependencies
         run: |
           apt-get update
