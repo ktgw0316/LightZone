@@ -16,6 +16,20 @@ LightZone has advanced features including:
 * Editing modes include crop, rotation, and region
 * Raw tone curve modification
 
+## Project History
+
+LightZone was originally developed and commercially distributed by **Light Crafts, Inc.** The company ceased operations in 2011, and in December 2012, Fabio Riccardi released the LightZone 3.9 source code under the **BSD license**, making the software available to the open-source community.
+
+Since then, LightZone has been maintained and developed by an independent open-source community as the **LightZone Project**, continuing the development of the original software.
+
+### Independence and No Affiliation with LightCraft
+
+The LightZone Project and this repository (`ktgw0316/LightZone`) are independent open-source projects with their own development history.
+
+In particular, **this project is not affiliated with, associated with, sponsored by, or endorsed by the [LightCraft project](https://github.com/storytold/lightcraft) maintained by `storytold`**. The two projects have no organizational or development relationship.
+
+The similarity in their names does not indicate any connection, shared ownership, or common development history. LightZone is a distinct project with its own history and identity, originating from the software originally developed by Light Crafts, Inc.
+
 ## Installing
 
 Install instruction for Windows, macOS and Linux are available on GitHub [Release](https://github.com/ktgw0316/LightZone/releases/latest) page.
