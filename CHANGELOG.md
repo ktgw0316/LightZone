@@ -1,5 +1,14 @@
 # Changelog
 
+## [5.1.2](https://github.com/ktgw0316/LightZone/compare/v5.1.1...v5.1.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* Editor toolbar is not shown ([924504a](https://github.com/ktgw0316/LightZone/commit/924504a2b159ec886c2ef20b1e6820d55bb33532))
+* image editor tile retry and cache recovery ([c2ef70a](https://github.com/ktgw0316/LightZone/commit/c2ef70ab9a0d28a107dd3e672f68e9be20438a06))
+* test failure on headless JVM ([9620c17](https://github.com/ktgw0316/LightZone/commit/9620c17f9f3c922ae82ee0a9aee1a9f96ee710b6))
+
 ## [5.1.1](https://github.com/ktgw0316/LightZone/compare/v5.1.0...v5.1.1) (2026-11-23)
 
 
