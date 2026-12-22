@@ -41,7 +41,7 @@ jobs:
       with:
         msystem: UCRT64
         update: true
-        install: diffutils git iconv make
+        install: diffutils git iconv make perl
         pacboy: lcms2 libraw lensfun ntldd-git pkgconf toolchain
     - name: Build on Windows
       if: startsWith(matrix.os, 'windows')
