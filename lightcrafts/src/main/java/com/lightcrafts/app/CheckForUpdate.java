@@ -290,8 +290,10 @@ public final class CheckForUpdate {
         final var latestVersionParts = latestVersion.split("[.~]");
         final int length = Math.min(currentVersionParts.length, latestVersionParts.length);
         for (int i = 0; i < length; i++) {
-            final int currentVersionNumber = Integer.parseInt(currentVersionParts[i].replace("beta", ""));
-            final int latestVersionNumber = Integer.parseInt(latestVersionParts[i].replace("beta", ""));
+            final int currentVersionNumber = Integer.parseInt(
+                    currentVersionParts[i].replace("v", "").replace("beta", ""));
+            final int latestVersionNumber = Integer.parseInt(
+                    latestVersionParts[i].replace("v", "").replace("beta", ""));
             if (currentVersionNumber < latestVersionNumber) {
                 return true;
             } else if (currentVersionNumber > latestVersionNumber) {
