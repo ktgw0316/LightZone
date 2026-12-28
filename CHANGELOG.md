@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.3](https://github.com/ktgw0316/LightZone/compare/v5.1.2...v5.1.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* update check failed for versions with 'v' ([d7db393](https://github.com/ktgw0316/LightZone/commit/d7db3934a1725c1861e65ac21c858b784abcd889))
+
 ## [5.1.2](https://github.com/ktgw0316/LightZone/compare/v5.1.1...v5.1.2) (2026-12-22)
 
 
